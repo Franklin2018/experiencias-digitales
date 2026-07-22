@@ -12,20 +12,31 @@ Desarrollar una plataforma que permita crear experiencias digitales personalizad
 
 ---
 
-# Estado
+Fase 0 - Definición
+────────────────────────────
+✅ Plan del Proyecto
+✅ Visión
+✅ Alcance
 
-Fase 0 ✅ Finalizada
+Fase 1 - Análisis
+────────────────────────────
+✅ Requerimientos
+✅ Casos de Uso
+✅ Consideraciones
 
-Fase 1 ✅ Finalizada
+Fase 2 - Diseño
+────────────────────────────
+✅ Dominio
+✅ Mapa Conceptual
+✅ Diccionario del Dominio
+✅ Relaciones del Dominio
+✅ Decisiones Arquitectónicas
+✅ Modelo C4 - Nivel 1
+✅ Modelo C4 - Nivel 2
 
-⏳ Fase 2 En progreso
+🔄 Modelo C4 - Nivel 3 (Comenzamos hoy)
 
-Fase 3 ⏳ Pendiente
-
-Fase 4 ⏳ Pendiente
-
-Fase 5 ⏳ Pendiente
-
+⏳ Modelo C4 - Nivel 4
 ---
 
 # Fases
@@ -49,7 +60,7 @@ Documentos
 
 - 03-requerimientos.md
 - 04-casos-de-uso.md
-- 05-requerimientos.md
+- 05-consideraciones.md
 
 ---
 

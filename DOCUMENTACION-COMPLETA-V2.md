@@ -1,0 +1,2094 @@
+===============================================================================
+# README.md
+===============================================================================
+# Nombre del Proyecto
+
+## Estado
+
+Versión
+
+v0.3.0
+
+Fase actual
+
+00-plan-del-proyecto.md
+
+## Tecnologías
+
+- Angular
+- NestJS
+
+## Documentación
+
+Toda la documentación se encuentra en la carpeta `/docs`.
+
+## Estado actual
+
+- ✅ Definición
+- ✅ Análisis
+- ⏳ Arquitectura
+
+===============================================================================
+# 00-plan-del-proyecto.md
+===============================================================================
+# Plan General del Proyecto
+
+## Nombre
+
+(Por definir)
+
+---
+
+# Objetivo
+
+Desarrollar una plataforma que permita crear experiencias digitales personalizadas mediante un código QR, integrando diferentes tipos de contenido en una única experiencia interactiva.
+
+---
+
+Fase 0 - Definición
+────────────────────────────
+✅ Plan del Proyecto
+✅ Visión
+✅ Alcance
+
+Fase 1 - Análisis
+────────────────────────────
+✅ Requerimientos
+✅ Casos de Uso
+✅ Consideraciones
+
+Fase 2 - Diseño
+────────────────────────────
+✅ Dominio
+✅ Mapa Conceptual
+✅ Diccionario del Dominio
+✅ Relaciones del Dominio
+✅ Decisiones Arquitectónicas
+✅ Modelo C4 - Nivel 1
+✅ Modelo C4 - Nivel 2
+
+🔄 Modelo C4 - Nivel 3 (Comenzamos hoy)
+
+⏳ Modelo C4 - Nivel 4
+---
+
+# Fases
+
+## Fase 0
+
+Definición del proyecto.
+
+Documentos
+
+- 01-vision.md
+- 02-alcance.md
+
+---
+
+## Fase 1
+
+Análisis.
+
+Documentos
+
+- 03-requerimientos.md
+- 04-casos-de-uso.md
+- 05-consideraciones.md
+
+---
+
+## Fase 2
+
+Diseño.
+
+Documentos
+
+- 06-arquitectura.md
+- 07-modelo-de-datos.md
+- 08-api.md
+- 09-ui-ux.md
+- 10-despliegue.md
+
+---
+
+## Fase 3
+
+Desarrollo
+
+Frontend
+
+Backend
+
+Base de datos
+
+Documentos
+- 11-bitacora.md
+- 12-backlog.md
+
+---
+
+## Fase 4
+
+Pruebas
+
+---
+
+## Fase 5
+
+Despliegue
+
+---
+
+# Tecnologías
+
+Frontend
+
+Angular
+
+Backend
+
+NestJS
+
+Base de datos
+
+Por definir
+
+Repositorio
+
+Git + GitHub
+
+Despliegue
+
+Vercel
+
+Backend
+
+Por definir
+
+---
+
+# Objetivo de la primera versión
+
+Crear una experiencia completamente funcional para una única persona.
+
+---
+
+# Versiones
+
+v0.1 Planeación
+
+v0.2 Análisis
+
+v0.3 Diseño
+
+v0.4 Desarrollo
+
+v0.5 Beta
+
+v1.0 Primera entrega
+
+===============================================================================
+# 01-vision.md
+===============================================================================
+# Visión del Proyecto
+
+## Descripción
+
+El proyecto consiste en una plataforma que permite crear y compartir experiencias digitales personalizadas mediante un código QR.
+
+Cada experiencia reúne diferentes tipos de contenido en un único lugar, permitiendo entregar un detalle organizado, interactivo y memorable.
+
+El objetivo es que el destinatario descubra cada elemento de forma natural, convirtiendo el regalo en una experiencia más que en un simple conjunto de archivos digitales.
+
+---
+
+# Problema
+
+Actualmente los detalles digitales suelen entregarse de forma independiente, por ejemplo mediante un video, una tarjeta digital o un enlace.
+
+Esto hace que la experiencia se pierda y que el contenido no tenga una estructura que acompañe al usuario.
+
+---
+
+# Solución
+
+Crear una plataforma que centralice todos esos elementos dentro de una única experiencia digital accesible mediante un código QR.
+
+---
+
+# Público Objetivo
+
+Personas que desean dedicar tiempo y creatividad para entregar un detalle digital significativo a alguien especial.
+
+---
+
+# Objetivo
+
+Desarrollar una plataforma capaz de crear experiencias digitales personalizadas mediante una interfaz sencilla, elegante e interactiva.
+
+---
+
+# Visión a Futuro
+
+Aunque la primera versión estará orientada a una única experiencia creada por el desarrollador, la arquitectura permitirá que en futuras versiones cualquier usuario pueda crear sus propias experiencias desde la plataforma.
+===============================================================================
+# 02-alcance.md
+===============================================================================
+# Alcance del Proyecto
+
+## Alcance del MVP
+
+La primera versión permitirá:
+
+- Página Home de presentación.
+- Página de configuración para el desarrollador.
+- Generación de una experiencia digital personalizada.
+- Acceso mediante un código QR.
+- Menú principal con cuatro experiencias:
+  - Carta manuscrita.
+  - Video personalizado.
+  - Reconocimiento.
+  - Cápsula del tiempo.
+- Mensajes personalizados antes de acceder a cada experiencia.
+- Compartir individualmente cada experiencia.
+- Sistema de desbloqueo para la cápsula del tiempo mediante una condición definida por el creador.
+- Notificación al creador mediante un mensaje predefinido de WhatsApp.
+- Despliegue público.
+
+---
+
+# Fuera del Alcance
+
+No formarán parte de esta versión:
+
+- Registro de usuarios.
+- Inicio de sesión.
+- Administración de usuarios.
+- Plataforma multiusuario.
+- API oficial de WhatsApp.
+- Panel administrativo para clientes.
+
+---
+
+# Restricciones
+
+- El sistema estará orientado a una única experiencia.
+- La configuración será realizada únicamente por el desarrollador.
+- La aplicación deberá ser responsive.
+- El acceso principal será mediante un código QR.
+
+---
+
+# Entrega Final
+
+La primera versión deberá encontrarse completamente desplegada y funcional, lista para ser utilizada por la persona que recibirá el detalle.
+===============================================================================
+# 03-requerimientos.md
+===============================================================================
+# Requerimientos
+
+## Introducción
+
+Este documento describe los requerimientos funcionales y no funcionales correspondientes a la primera versión (MVP) del proyecto.
+
+Su objetivo es definir las funcionalidades que deberá implementar el sistema y servir como guía durante el desarrollo.
+
+Todos los requerimientos aquí descritos pertenecen exclusivamente al alcance definido para la versión 1.0.
+
+---
+
+# Actores
+
+## Remitente
+
+Es la persona encargada de configurar y preparar la experiencia digital.
+
+Responsabilidades:
+
+- Crear la experiencia.
+- Configurar la información general.
+- Cargar archivos multimedia.
+- Definir mensajes personalizados.
+- Configurar la cápsula del tiempo.
+- Generar el código QR.
+- Crear reto.
+- Editar reto.
+- Eliminar reto.
+---
+
+## Destinatario
+
+Es la persona que recibe el detalle digital.
+
+Responsabilidades:
+
+- Escanear el código QR.
+- Navegar por la experiencia.
+- Visualizar el contenido.
+- Compartir los detalles.
+- Intentar acceder a la cápsula del tiempo.
+- Aceptar reto.
+- Enviar respuesta del reto.
+- Desbloquear contenido mediante reto.
+
+---
+
+# Requerimientos Funcionales
+
+## RF-01 Página Home
+
+El sistema deberá ofrecer una página principal que presente la plataforma y su propósito.
+
+---
+
+## RF-02 Configuración
+
+El sistema deberá permitir configurar una experiencia digital personalizada.
+
+Incluye:
+
+- Información general de la experiencia.
+- Información del remitente.
+- Información del destinatario.
+- Configuración de contenidos.
+- Gestión de archivos asociados a cada contenido.
+- Configuración de mensajes.
+- Configuración de desafíos.
+- Configuración de retos.
+- Configuración de las condiciones de desbloqueo.
+- Número de WhatsApp del remitente.
+
+---
+
+## RF-03 Código QR
+
+El sistema deberá generar un código QR que permita acceder directamente a la experiencia.
+
+---
+
+## RF-04 Experiencia Digital
+
+El sistema deberá mostrar una experiencia organizada mediante un menú principal.
+
+---
+
+## RF-05 Carta
+
+El sistema deberá permitir visualizar una carta manuscrita digitalizada.
+
+---
+
+## RF-06 Video
+
+El sistema deberá reproducir un video personalizado.
+
+---
+
+## RF-07 Reconocimiento
+
+El sistema deberá mostrar un reconocimiento personalizado.
+
+---
+
+## RF-08 Cápsula del Tiempo
+
+El sistema deberá controlar el acceso a la cápsula del tiempo mediante una condición definida por el creador.
+
+Si la condición no ha sido aceptada, el contenido permanecerá bloqueado.
+
+---
+
+## RF-09 Compartir
+
+El sistema deberá permitir compartir individualmente cada contenido compatible.
+
+Ejemplos:
+
+- Carta.
+- Video.
+- Reconocimiento.
+
+---
+
+## RF-10 WhatsApp
+
+El sistema deberá permitir notificar al creador mediante un mensaje predefinido de WhatsApp cuando el destinatario acepte la condición para desbloquear la cápsula del tiempo.
+
+---
+## RF-11 Gestión de Archivos
+
+El sistema deberá permitir gestionar los archivos asociados a cada contenido.
+
+La gestión incluirá:
+
+- Agregar archivos.
+- Reemplazar archivos.
+- Eliminar archivos.
+- Ordenar archivos.
+- Validar la cantidad máxima permitida según el tipo de archivo.
+- Validar los tipos de archivo permitidos.
+
+# Requerimientos No Funcionales
+
+## RNF-01
+
+La aplicación deberá ser responsive.
+
+---
+
+## RNF-02
+
+La interfaz deberá ser sencilla, moderna y fácil de utilizar.
+
+---
+
+## RNF-03
+
+El acceso principal será mediante un código QR.
+
+---
+
+## RNF-04
+
+La aplicación deberá funcionar correctamente en los navegadores modernos.
+
+---
+
+## RNF-05
+
+Los archivos multimedia deberán cargarse de forma rápida y estable.
+
+---
+
+## RNF-06
+
+La experiencia deberá mantener una navegación fluida entre sus diferentes secciones.
+
+---
+
+## Reglas Generales
+
+- El sistema estará orientado a una única experiencia digital.
+- Solo existirá un remitente para la experiencia.
+- No existirá autenticación.
+- No existirá administración de usuarios.
+- La configuración será realizada únicamente por el creador.
+
+---
+
+## Criterios de Aceptación
+
+El proyecto se considerará terminado cuando:
+
+- Todos los requerimientos funcionales estén implementados.
+- La experiencia pueda configurarse correctamente.
+- El código QR permita acceder al contenido.
+- La cápsula del tiempo funcione según la condición establecida.
+- La aplicación esté desplegada y completamente funcional.
+===============================================================================
+# 04-casos-de-uso.md
+===============================================================================
+# Casos de Uso
+
+## Introducción
+
+Este documento describe las principales interacciones entre los actores y el sistema para la primera versión del proyecto.
+
+---
+
+# Actores
+
+- Creador
+- Destinatario
+
+---
+
+# Casos de Uso
+
+## CU-01 Crear experiencia
+
+Actor
+
+- Creador
+
+Descripción
+
+Crear una nueva experiencia digital.
+
+---
+
+## CU-02 Configurar información general
+
+Actor
+
+- Remitente
+
+Descripción
+
+Registrar la información principal del remitente, destinatario y de la experiencia.
+
+---
+
+## CU-03 Cargar carta
+
+Actor
+
+- Creador
+
+Descripción
+
+Subir la carta manuscrita digitalizada.
+
+---
+
+## CU-04 Cargar video
+
+Actor
+
+- Creador
+
+Descripción
+
+Subir el video personalizado.
+
+---
+
+## CU-05 Crear reconocimiento
+
+Actor
+
+- Creador
+
+Descripción
+
+Registrar el reconocimiento que será mostrado al destinatario.
+
+---
+
+## CU-06 Configurar cápsula del tiempo
+
+Actor
+
+- Creador
+
+Descripción
+
+Definir el contenido, la condición y el comportamiento de la cápsula del tiempo.
+
+---
+
+## CU-07 Generar código QR
+
+Actor
+
+- Creador
+
+Descripción
+
+Generar el código QR que permitirá acceder a la experiencia.
+
+---
+
+## CU-08 Escanear código QR
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Acceder a la experiencia mediante el código QR.
+
+---
+
+## CU-09 Navegar por la experiencia
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Recorrer las diferentes secciones disponibles.
+
+---
+
+## CU-10 Visualizar carta
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Visualizar la carta manuscrita.
+
+---
+
+## CU-11 Reproducir video
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Visualizar el video personalizado.
+
+---
+
+## CU-12 Visualizar reconocimiento
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Consultar el reconocimiento.
+
+---
+
+## CU-13 Intentar abrir la cápsula del tiempo
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Solicitar el acceso al contenido bloqueado.
+
+---
+
+## CU-14 Aceptar condición
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Aceptar la condición definida por el creador para continuar con el proceso de desbloqueo.
+
+---
+
+## CU-15 Notificar al creador
+
+Actor
+
+- Sistema
+
+Descripción
+
+Abrir WhatsApp con un mensaje predefinido para informar que la condición fue aceptada.
+
+---
+
+## CU-16 Compartir contenido
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Compartir un contenido específico mediante las opciones disponibles.
+
+---
+
+## CU-17 Finalizar experiencia
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Concluir el recorrido por la experiencia digital.
+
+## CU-18 Gestionar archivos de un contenido
+
+Actor
+
+- Remitente
+
+Descripción
+
+Administrar los archivos asociados a un contenido, permitiendo agregarlos, reemplazarlos, eliminarlos y definir su orden de visualización.
+
+## CU-19 Crear mensaje
+
+Actor
+
+- Remitente
+
+Descripción
+
+Crear un mensaje personalizado asociado a un contenido.
+
+---
+
+## CU-20 Editar mensaje
+
+Actor
+
+- Remitente
+
+Descripción
+
+Modificar el mensaje asociado a un contenido.
+
+---
+
+## CU-21 Eliminar mensaje
+
+Actor
+
+- Remitente
+
+Descripción
+
+Eliminar el mensaje asociado a un contenido.
+
+## CU-22 Crear desafío
+
+Actor
+
+- Remitente
+
+Descripción
+
+Crear un desafío asociado a un contenido.
+
+---
+
+## CU-23 Editar desafío
+
+Actor
+
+- Remitente
+
+Descripción
+
+Modificar la configuración de un desafío.
+
+---
+
+## CU-24 Eliminar desafío
+
+Actor
+
+- Remitente
+
+Descripción
+
+Eliminar un desafío de un contenido.
+
+---
+
+## CU-25 Administrar preguntas
+
+Actor
+
+- Remitente
+
+Descripción
+
+Agregar, editar, eliminar y ordenar las preguntas pertenecientes a un desafío.
+
+---
+
+## CU-26 Administrar opciones
+
+Actor
+
+- Remitente
+
+Descripción
+
+Agregar, editar, eliminar y ordenar las opciones pertenecientes a una pregunta.
+
+---
+
+## CU-27 Resolver desafío
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Responder las preguntas de un desafío para desbloquear el contenido asociado.
+
+## CU-28 Crear reto
+
+Actor
+
+- Remitente
+
+Descripción
+
+Crear un reto asociado a un contenido.
+
+---
+
+## CU-29 Editar reto
+
+Actor
+
+- Remitente
+
+Descripción
+
+Modificar la configuración de un reto.
+
+---
+
+## CU-30 Eliminar reto
+
+Actor
+
+- Remitente
+
+Descripción
+
+Eliminar un reto asociado a un contenido.
+
+---
+
+## CU-31 Resolver reto
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Realizar la acción requerida por el reto para continuar con el proceso definido por el remitente.
+
+===============================================================================
+# 05-consideraciones.md
+===============================================================================
+# Consideraciones del Proyecto
+
+## Introducción
+
+Este documento reúne las reglas de negocio, riesgos, supuestos y restricciones que aplican a la primera versión (MVP) del proyecto.
+
+Su objetivo es establecer las condiciones bajo las cuales será diseñado y desarrollado el sistema.
+
+---
+
+# Reglas de Negocio
+
+## RN-01
+
+Cada experiencia digital será creada por un único creador.
+
+---
+
+## RN-02
+
+Cada experiencia estará destinada a un único destinatario.
+
+---
+
+## RN-03
+
+Cada experiencia contará con un único código QR de acceso.
+
+---
+
+## RN-04
+
+La experiencia estará compuesta por cuatro secciones principales:
+
+- Carta.
+- Video personalizado.
+- Reconocimiento.
+- Cápsula del tiempo.
+
+---
+
+## RN-05
+
+Cada sección podrá mostrar un mensaje introductorio personalizado antes de visualizar el contenido.
+
+---
+
+## RN-06
+
+La cápsula del tiempo permanecerá bloqueada hasta que el destinatario acepte la condición definida por el creador.
+
+---
+
+## RN-07
+
+Una vez aceptada la condición, el sistema permitirá generar una notificación mediante WhatsApp al creador.
+
+---
+
+## RN-08
+
+Cada elemento compatible podrá compartirse individualmente.
+
+---
+
+## RN-09
+
+Toda la configuración de una experiencia será administrada mediante las funcionalidades previstas por el sistema.
+
+---
+
+## RN-10
+
+Todo Contenido constituirá una unidad funcional independiente dentro de una Experiencia.
+
+Su composición dependerá de su configuración y podrá incluir archivos, mensajes, desafíos y retos.
+
+---
+
+## RN-11
+
+Todo Contenido podrá tener cero o más archivos asociados, dependiendo de su configuración.
+
+---
+
+## RN-12
+
+Todo Contenido podrá incluir un mensaje personalizado que acompañe o introduzca dicho contenido.
+
+---
+
+## RN-13
+
+Todo Contenido podrá incluir un desafío y/o un reto opcional para controlar el acceso o la interacción definida por el remitente.
+
+---
+
+## RN-14
+
+Los mensajes podrán pertenecer a la Experiencia o a un Contenido, dependiendo del momento en que deban mostrarse.
+
+---
+
+## RN-15
+
+Cada Experiencia deberá contar con un identificador único (slug) utilizado para construir la URL pública de acceso.
+
+## RN-16
+
+Todo Contenido podrá estar compuesto por una colección de Archivos.
+
+La cantidad de archivos dependerá del tipo y de la configuración del contenido.
+
+# Riesgos
+
+## RG-01
+
+El destinatario podría no aceptar la condición para desbloquear la cápsula del tiempo.
+
+---
+
+## RG-02
+
+El código QR podría quedar inaccesible si la aplicación deja de estar desplegada.
+
+---
+
+## RG-03
+
+Los archivos multimedia podrían aumentar considerablemente el tiempo de carga.
+
+---
+
+## RG-04
+
+El comportamiento para compartir contenido puede variar según el navegador o el sistema operativo.
+
+---
+
+## RG-05
+
+Cambios futuros en WhatsApp podrían afectar el funcionamiento del enlace con mensaje predefinido.
+
+---
+
+# Supuestos
+
+## SP-01
+
+El destinatario contará con un dispositivo móvil con acceso a Internet.
+
+---
+
+## SP-02
+
+El destinatario dispondrá de una aplicación capaz de leer códigos QR.
+
+---
+
+## SP-03
+
+El creador tendrá preparados previamente todos los archivos necesarios.
+
+---
+
+## SP-04
+
+El despliegue de la aplicación estará disponible durante el tiempo que la experiencia deba utilizarse.
+
+---
+
+# Restricciones
+
+## RS-01
+
+No existirá autenticación.
+
+---
+
+## RS-02
+
+No existirá administración de usuarios.
+
+---
+
+## RS-03
+
+La configuración será realizada únicamente por el creador.
+
+---
+
+## RS-04
+
+La aplicación deberá funcionar correctamente tanto en dispositivos móviles como en computadoras.
+
+---
+
+## RS-05
+
+La primera versión será desarrollada utilizando Angular y NestJS.
+
+---
+
+## RS-06
+
+El despliegue deberá realizarse utilizando servicios compatibles con el stack tecnológico seleccionado.
+
+## RS-07
+
+La primera versión utilizará un único archivo para los contenidos Carta, Video y Reconocimiento.
+
+La arquitectura deberá permitir múltiples archivos para futuras versiones.
+
+===============================================================================
+# 06-arquitectura.md
+===============================================================================
+# Arquitectura
+
+## Introducción
+
+Este documento describe la arquitectura conceptual de la primera versión del proyecto.
+
+Su objetivo es definir los componentes principales del dominio, las relaciones entre ellos y la organización general del sistema, sirviendo como base para el modelo de datos, la API y el desarrollo de la aplicación.
+
+Las decisiones descritas en este documento son independientes de la tecnología utilizada para su implementación.
+
+## Dominio del Sistema
+
+El sistema se basa en la creación y presentación de experiencias digitales personalizadas.
+
+Una Experiencia representa el recorrido diseñado por el remitente para transmitir emociones mediante uno o varios contenidos dirigidos a un único destinatario.
+
+Cada Contenido constituye un elemento principal de la experiencia y puede incorporar mensajes personalizados y, opcionalmente, un desafío que permita controlar el acceso al mismo.
+
+El Estado permite conocer el ciclo de vida de la experiencia, mientras que el Código QR actúa como el puente físico-digital que facilita el acceso mediante una URL única.
+
+Cada Contenido estará compuesto por una colección de Archivos.
+
+En la primera versión únicamente se utilizará un archivo para los tipos Carta, Video y Reconocimiento.
+
+La arquitectura permitirá múltiples archivos para soportar futuros tipos de contenido, como galerías o álbumes multimedia.
+
+
+## Diccionario del Dominio
+### Experiencia
+
+Representa el recorrido completo preparado por el remitente para el destinatario.
+
+Contiene toda la información necesaria para presentar la experiencia digital.
+
+Información conceptual:
+
+- Nombre
+- Slug
+- Descripción
+- Remitente
+- Destinatario
+- Fecha del evento
+- Fecha de creación
+- Estado
+- Contenidos
+- Mensajes generales
+
+### Contenido
+
+Representa un elemento principal de la experiencia.
+
+Cada contenido es independiente y puede corresponder a diferentes tipos de regalo.
+
+Información conceptual:
+
+Contenido
+│
+├── Nombre
+├── Mensaje (Opcional)
+├── Archivos (0..N)
+├── Desafío (0..1)
+└── Reto
+└── Orden
+
+### Archivos
+
+Representa un recurso multimedia asociado a un Contenido.
+
+Cada Contenido podrá estar compuesto por uno o varios Archivos, dependiendo del tipo de contenido.
+
+Información conceptual:
+
+- Nombre
+- Tipo
+- Formato
+- Tamaño
+- Ruta
+- Orden
+
+### Mensaje
+
+Representa un texto personalizado utilizado para acompañar una experiencia o introducir un contenido específico.
+
+Información conceptual:
+
+- Título
+- Texto
+- Tipo
+
+### Desafío
+
+Representa una dinámica opcional diseñada por el remitente para controlar el acceso a un contenido.
+
+Puede consistir en preguntas, condiciones u otras mecánicas de interacción.
+
+Información conceptual:
+
+- Tipo
+- Descripción
+- Preguntas
+- Condición
+
+### Pregunta
+
+Representa una prueba individual dentro de un desafío.
+
+Información conceptual:
+
+- Enunciado
+- Orden
+- Opciones
+
+### Opción
+
+Representa una posible respuesta para una pregunta.
+
+Información conceptual:
+
+- Texto
+- Correcta
+
+### Estado
+
+Representa la situación actual de una experiencia durante su ciclo de vida.
+
+Estados previstos para la primera versión:
+
+- Borrador
+- Listo
+- Abierto
+- Finalizado
+
+### Reto
+
+Representa una actividad opcional propuesta por el remitente para que el destinatario realice una acción definida fuera del sistema.
+
+Cuando el destinatario decida realizar el reto, este constituirá uno de los mecanismos disponibles para desbloquear el contenido asociado, de acuerdo con la configuración establecida por el remitente.
+
+├── Relaciones del dominio
+
+## Decisiones Arquitectónicas
+
+Esta sección documenta las decisiones estructurales más importantes tomadas durante el diseño del sistema.
+
+Cada decisión representa un acuerdo de arquitectura y servirá como referencia durante el desarrollo para mantener la consistencia del proyecto.
+
+---
+
+### DA-001: Un Contenido estará compuesto por una colección de Archivos.
+
+Cada Contenido podrá estar asociado a uno o varios Archivos.
+
+En la primera versión, los contenidos de tipo Carta, Video y Reconocimiento utilizarán un único archivo, mientras que la arquitectura permitirá soportar múltiples archivos para futuras versiones, como galerías de imágenes, álbumes multimedia u otros tipos de contenido.
+
+---
+
+### DA-002: El comportamiento de un Desafío dependerá de su tipo.
+
+El sistema soportará diferentes tipos de desafío.
+
+Para la primera versión se contemplan:
+
+- Preguntas.
+- Condición.
+
+Cada tipo determinará la interacción disponible para el destinatario.
+
+---
+
+### DA-003: El Código QR no forma parte del dominio del negocio.
+
+El Código QR será únicamente una representación gráfica de la URL pública de una Experiencia.
+
+El acceso al sistema estará determinado por la URL y no por la imagen del código QR.
+
+---
+
+### DA-004: La URL pública utilizará un slug único.
+
+Cada Experiencia dispondrá de un identificador único (slug), utilizado para construir la URL pública.
+
+Este identificador será el elemento utilizado para acceder a la experiencia desde cualquier dispositivo.
+
+---
+
+### DA-005: La arquitectura estará orientada al concepto de Contenido.
+
+Las funcionalidades del sistema no estarán diseñadas específicamente para cartas, videos o reconocimientos.
+
+Todos ellos serán tratados como tipos de Contenido, compartiendo una misma estructura y comportamiento común.
+
+---
+
+### DA-006: El modelo del dominio priorizará la composición sobre la especialización.
+
+Las funcionalidades comunes se implementarán mediante composición de entidades (Contenido, Archivo, Mensaje y Desafío), evitando crear estructuras específicas para cada tipo de contenido.
+
+---
+
+### DA-007: Solo existirán entidades que representen conceptos reales del negocio.
+
+No se crearán entidades únicamente por conveniencia técnica.
+
+Cada entidad deberá representar un concepto del dominio con responsabilidad propia y aportar valor al modelo conceptual del sistema.
+
+### DA-008: La aplicación cliente estará organizada mediante módulos funcionales.
+
+La interfaz de usuario será desarrollada como un único proyecto Angular.
+
+Su organización interna estará basada en módulos funcionales (Feature Modules), manteniendo una separación clara de responsabilidades y favoreciendo la escalabilidad del sistema.
+
+Esta decisión evita la fragmentación en múltiples aplicaciones cliente durante la primera versión del proyecto, sin impedir una futura separación si los requerimientos lo justifican.
+
+### DA-009: Las experiencias no serán eliminadas físicamente de la base de datos.
+
+La eliminación realizada por el remitente corresponderá a una eliminación lógica, modificando el estado o indicador de visibilidad de la experiencia.
+
+Esto permitirá conservar la integridad de la información y evitar enlaces públicos inválidos.
+
+### DA-010: El sistema no modelará entidades específicas como Carta, Video, Galería o Reconocimiento.
+
+Todos ellos serán representados mediante la entidad Contenido, la cual podrá componerse de un mensaje opcional, cero o más archivos y un desafío opcional.
+
+Esta decisión permite extender el sistema sin modificar el modelo del dominio.
+
+### DA-011: 
+- Tipos de archivo permitidos: JPG, JPEG, PNG, WEBP, MP4, WEBM, MOV, MP3, WAV y PDF.
+### DA-012:
+- El tamaño máximo permitido será configurable por tipo de archivo.
+### DA-013:
+- Cada contenido podrá almacenar hasta 20 imágenes, 5 videos, 5 documentos PDF y 5 archivos de audio.
+### DA-014:
+- Al reemplazar un archivo, el anterior será eliminado del almacenamiento.
+### DA-015:
+- Los archivos se almacenarán con un nombre físico generado (UUID), conservando el nombre original como metadato.
+### DA-016:
+- La generación de miniaturas será responsabilidad del proveedor de almacenamiento (Cloudinary).
+### DA-017:
+- Los archivos físicos se almacenarán en Cloudinary y únicamente sus metadatos serán persistidos en PostgreSQL.
+### DA-018:
+- La entidad Archivo contendrá la referencia (contenido_id) hacia el Contenido al que pertenece.
+### DA-019:
+- Los archivos asociados a un contenido podrán ordenarse manualmente por el remitente mediante la interfaz de usuario.
+
+### DA-020: Las preguntas no distinguirán entre modalidades como opción múltiple, verdadero/falso o similares.
+
+- Todas las preguntas estarán compuestas por un enunciado y un conjunto de opciones, de las cuales únicamente una será considerada correcta.
+
+- La representación visual será responsabilidad de la interfaz de usuario.
+
+### DA-021: 
+- Los retos y los desafíos representan mecanismos distintos de desbloqueo y serán modelados como componentes independientes.
+
+### DA-022: 
+- La resolución de un reto no será validada automáticamente por el sistema.
+
+- La interacción del destinatario generará un mensaje de WhatsApp dirigido al remitente con la información necesaria para continuar la experiencia.
+
+### DA-023:
+- El componente Contenido podrá asociar simultáneamente un desafío y un reto, permitiendo que el remitente configure diferentes mecanismos de acceso anticipado al contenido.
+
+
+└── Arquitectura General
+# Modelo C4
+
+El proyecto será documentado utilizando el modelo C4, con el objetivo de representar la arquitectura del sistema desde diferentes niveles de abstracción.
+
+Cada nivel permitirá comprender el sistema desde una perspectiva distinta, comenzando por el contexto general y finalizando con la estructura interna de los componentes.
+
+El modelo C4 estará compuesto por los siguientes niveles:
+
+- Nivel 1: Contexto
+- Nivel 2: Contenedores
+- Nivel 3: Componentes
+- Nivel 4: Código (Referencia)
+
+## Nivel 1 - Contexto
+
+El sistema permite que un remitente configure una experiencia digital personalizada destinada a un único destinatario.
+
+El remitente administra toda la configuración de la experiencia, mientras que el destinatario accede mediante un enlace o código QR para recorrer los contenidos preparados.
+
+En esta primera versión únicamente intervienen dos actores principales:
+
+- Remitente.
+- Destinatario.
+
+                Remitente
+                     │
+                     │ Configura
+                     ▼
+        ┌────────────────────────┐
+        │                        │
+        │   Sistema de Regalos   │
+        │      Digitales         │
+        │                        │
+        └────────────────────────┘
+                     ▲
+                     │
+                     │ Visualiza
+                     │
+                Destinatario
+
+
+## Nivel 2 - Contenedores
+
+### Objetivo
+
+Mostrar la división del sistema en aplicaciones y servicios principales, así como la forma en que se comunican entre sí.
+
+---
+
+### Descripción
+
+La primera versión estará compuesta por cuatro contenedores principales:
+
+- Aplicación Web (Angular).
+- API REST (NestJS).
+- Base de Datos (PostgreSQL).
+- Almacenamiento de Archivos.
+
+Cada contenedor tendrá una responsabilidad claramente definida y se comunicará únicamente mediante interfaces establecidas.
+
+---
+
+### Elementos
+
+#### Aplicación Web (Angular)
+
+Responsabilidad
+
+Proporcionar la interfaz gráfica para el creador y el destinatario.
+
+Funciones principales
+
+- Configuración de experiencias.
+- Administración de contenidos.
+- Visualización pública.
+- Gestión de desafíos.
+- Compartir contenidos.
+
+---
+
+#### API REST (NestJS)
+
+Responsabilidad
+
+Centralizar toda la lógica de negocio del sistema.
+
+Funciones principales
+
+- Gestión de experiencias.
+- Gestión de contenidos.
+- Gestión de archivos.
+- Gestión de mensajes.
+- Gestión de desafíos.
+- Gestión de Retos.
+- Generación de enlaces.
+- Generación de códigos QR.
+- Notificaciones.
+- Control de estados.
+
+---
+
+#### Base de Datos (PostgreSQL)
+
+Responsabilidad
+
+Persistir toda la información del sistema.
+
+Información almacenada
+
+- Experiencias.
+- Participantes.
+- Contenidos.
+- Archivos.
+- Mensajes.
+- Desafíos.
+- Estados.
+- Retos.
+
+---
+
+#### Almacenamiento de Archivos
+
+Responsabilidad
+
+Almacenar todos los recursos multimedia asociados a los contenidos.
+
+Archivos soportados
+
+- Imágenes.
+- Videos.
+- Documentos PDF.
+- Audio (futuras versiones).
+
+---
+
+### Relaciones
+
+               Angular
+                  │
+                  ▼
+               consume
+                  │
+                  ▼
+               API REST
+                  │
+                  ▼
+               consulta
+                  │
+                  ▼
+               PostgreSQL
+                  │
+                  ▼
+               referencia
+                  │
+                  ▼
+               Archivos
+
+---
+
+### Diagrama
+
+(Se incorporará posteriormente utilizando Mermaid.)
+
+---
+
+### Observaciones
+
+La Aplicación Web será un único proyecto Angular organizado mediante módulos funcionales.
+
+La API será desarrollada utilizando NestJS siguiendo una arquitectura modular.
+
+El almacenamiento de archivos permanecerá desacoplado de la lógica del negocio, permitiendo sustituir el proveedor de almacenamiento sin afectar el resto del sistema.
+
+                 Remitente
+                      │
+                      ▼
+             Angular (Panel)
+                      │
+                      ▼
+               NestJS API
+               │         │
+               ▼         ▼
+          PostgreSQL   Archivos
+
+                      ▲
+
+                 Destinatario
+
+                      │
+
+                 Angular (Público)
+
+## Nivel 3 - Componentes
+
+### Objetivo
+
+Describir la organización interna de la API mediante componentes funcionales basados en el dominio del negocio.
+Un componente del C4 Nivel 3 representa una unidad de responsabilidad dentro de un contenedor.
+
+En nuestro caso, el contenedor es la API REST (NestJS).
+
+Por eso vamos a describir qué hace el componente, qué administra y con quién se comunica.
+---
+- Experiencias
+- Participantes
+- Contenidos
+- Archivos
+- Mensajes
+- Desafíos
+- Retos
+- Acceso Público
+- Notificaciones
+
+### Componentes
+
+### Componente: Experiencias
+
+#### Objetivo
+
+Administrar el ciclo de vida de una experiencia digital y coordinar los componentes que la conforman.
+
+---
+
+#### Responsabilidad
+
+Gestionar la creación, configuración, publicación, consulta y administración de las experiencias del sistema.
+
+La experiencia representa el elemento principal del dominio y actúa como punto de integración de los demás componentes.
+
+---
+
+#### Casos de uso
+
+- Crear experiencia.
+- Editar experiencia.
+- Eliminar experiencia (lógica).
+- Duplicar experiencia.
+- Listar experiencias.
+- Obtener experiencia.
+- Publicar experiencia.
+- Vista previa.
+
+---
+
+#### Entidades
+
+- Experiencia
+- Estado
+
+---
+
+#### Depende de
+
+- Participantes
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+- Notificaciones
+
+---
+
+#### Eventos
+
+Produce:
+
+- Experiencia creada.
+- Experiencia actualizada.
+- Experiencia publicada.
+- Experiencia desactivada.
+- Estado actualizado.
+
+Consume:
+
+- Apertura registrada.
+
+---
+
+#### Reglas
+
+- Toda experiencia deberá tener un único remitente.
+- Toda experiencia deberá tener un único destinatario.
+- Toda experiencia deberá contener al menos un contenido antes de ser publicada.
+- El slug público deberá ser único.
+- Una experiencia publicada no podrá modificar su slug.
+- La eliminación realizada por el remitente será lógica.
+- El estado de la experiencia será administrado únicamente por este componente.
+
+---
+
+#### Observaciones
+
+Este componente constituye el Aggregate Root del dominio y coordina la interacción con los componentes Participantes y Contenidos.
+
+---
+
+### Componente: Participantes
+
+#### Objetivo
+
+Administrar la información del remitente y del destinatario asociada a una experiencia.
+
+---
+
+#### Responsabilidad
+
+Gestionar los datos personales de los participantes de una experiencia y mantener su relación con la experiencia.
+
+---
+
+#### Casos de uso
+
+- Configurar remitente.
+- Editar remitente.
+- Configurar destinatario.
+- Editar destinatario.
+
+---
+
+#### Entidades
+
+- Remitente
+- Destinatario
+
+---
+
+#### Depende de
+
+- Experiencias
+
+---
+
+#### Es utilizado por
+
+- Experiencias
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Remitente actualizado.
+- Destinatario actualizado.
+
+---
+
+#### Reglas
+
+- Toda experiencia deberá tener un único remitente.
+- Toda experiencia deberá tener un único destinatario.
+- El destinatario podrá no tener correo electrónico.
+- El teléfono será opcional.
+- La fecha de cumpleaños almacenará únicamente día y mes.
+
+---
+
+#### Observaciones
+
+La arquitectura permitirá evolucionar en futuras versiones hacia una relación de un remitente con múltiples destinatarios sin modificar el resto de los componentes.
+
+---
+
+### Componente: Contenidos
+
+#### Objetivo
+
+Administrar los contenidos que conforman una experiencia digital.
+
+---
+
+#### Responsabilidad
+
+Gestionar la creación, organización y configuración de los contenidos pertenecientes a una experiencia.
+
+Cada contenido representa una unidad de información independiente dentro de la experiencia.
+
+---
+
+#### Casos de uso
+
+- Crear contenido.
+- Editar contenido.
+- Eliminar contenido.
+- Ordenar contenidos.
+- Ocultar contenido.
+
+---
+
+#### Entidades
+
+- Contenido
+
+---
+
+#### Depende de
+
+- Experiencias
+
+---
+
+#### Es utilizado por
+
+- Archivos
+- Mensajes
+- Desafíos
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Contenido creado.
+- Contenido actualizado.
+- Contenido eliminado.
+- Orden actualizado.
+
+---
+
+#### Reglas
+
+- Toda experiencia deberá contener al menos un contenido antes de ser publicada.
+- El remitente podrá crear múltiples contenidos.
+- Cada contenido podrá tener un mensaje asociado (opcional).
+- Cada contenido podrá contener cero o más archivos.
+- Cada contenido podrá tener cero o un desafío.
+- El orden de visualización será configurable por el remitente.
+---
+
+#### Observaciones
+
+El componente Contenidos actúa como elemento de composición del dominio, integrando archivos, mensajes y desafíos sin asumir la responsabilidad de administrarlos.
+
+---
+
+### Componente: Archivos
+
+#### Objetivo
+
+Administrar los archivos asociados a los contenidos de una experiencia, garantizando su almacenamiento, validación y disponibilidad durante todo el ciclo de vida de la experiencia.
+
+---
+
+#### Responsabilidad
+
+Gestionar la carga, reemplazo, eliminación, consulta y organización de los archivos pertenecientes a un contenido, sin conocer el propósito o significado del mismo.
+
+---
+
+#### Casos de uso
+
+- Subir archivo.
+- Obtener archivo.
+- Reemplazar archivo.
+- Eliminar archivo.
+- Ordenar archivos.
+
+---
+
+#### Entidades
+
+- Archivo
+
+---
+
+#### Depende de
+
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Archivo cargado.
+- Archivo reemplazado.
+- Archivo eliminado.
+- Orden de archivos actualizado.
+
+---
+
+#### Reglas
+
+- Un contenido podrá contener cero o más archivos.
+- Solo se permitirán archivos de tipo JPG, JPEG, PNG, WEBP, MP4, WEBM, MOV, MP3, WAV y PDF.
+- El tamaño máximo permitido será configurable según el tipo de archivo.
+- Un contenido podrá contener como máximo:
+  - 20 imágenes.
+  - 5 videos.
+  - 5 documentos PDF.
+  - 5 archivos de audio.
+- Al reemplazar un archivo, el archivo anterior será eliminado del almacenamiento.
+- Los archivos físicos serán almacenados en Cloudinary.
+- La base de datos almacenará únicamente los metadatos del archivo.
+- El nombre físico del archivo será generado automáticamente por el sistema para garantizar su unicidad.
+- El remitente podrá modificar el orden de visualización de los archivos.
+
+---
+
+#### Observaciones
+
+Cada archivo pertenecerá a un único contenido mediante la relación `Archivo → contenido_id`.
+
+El orden de presentación será independiente del orden de almacenamiento físico y será administrado mediante el atributo `orden`.
+
+La generación de miniaturas y transformaciones de imágenes será delegada al proveedor de almacenamiento (Cloudinary).
+
+---
+
+### Componente: Mensajes
+
+#### Objetivo
+
+Administrar los mensajes asociados a los contenidos de una experiencia.
+
+---
+
+#### Responsabilidad
+
+Gestionar el texto que acompaña un contenido, proporcionando contexto, una dedicatoria, una reflexión o cualquier mensaje que el remitente desee transmitir antes de presentar el contenido.
+
+---
+
+#### Casos de uso
+
+- Crear mensaje.
+- Editar mensaje.
+- Eliminar mensaje.
+
+---
+
+#### Entidades
+
+- Mensaje
+
+---
+
+#### Depende de
+
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Mensaje creado.
+- Mensaje actualizado.
+- Mensaje eliminado.
+
+---
+
+#### Reglas
+
+- Un contenido podrá tener cero o un mensaje.
+- El mensaje será opcional.
+- El mensaje almacenará únicamente texto.
+- Se permitirán saltos de línea y caracteres Unicode (incluyendo emojis).
+- La longitud máxima será de 3000 caracteres.
+
+---
+
+#### Observaciones
+
+El mensaje representa la introducción o contexto del contenido.
+
+La presentación visual del mensaje será responsabilidad de la aplicación cliente.
+
+Cuando un contenido no posea archivos asociados, la interfaz podrá utilizar el mensaje para generar automáticamente una tarjeta visual.
+
+---
+
+### Componente: Desafíos
+
+#### Objetivo
+
+Administrar los desafíos asociados a un contenido de una experiencia, permitiendo al remitente crear una dinámica interactiva que el destinatario deberá superar para desbloquear el contenido.
+
+---
+
+#### Responsabilidad
+
+Gestionar la creación, configuración y validación de los desafíos, incluyendo sus preguntas, opciones de respuesta y reglas necesarias para determinar cuándo un desafío ha sido superado.
+
+---
+
+#### Casos de uso
+
+- Crear desafío.
+- Editar desafío.
+- Eliminar desafío.
+- Agregar preguntas.
+- Editar preguntas.
+- Eliminar preguntas.
+- Agregar opciones.
+- Editar opciones.
+- Eliminar opciones.
+- Resolver desafío.
+
+---
+
+#### Entidades
+
+- Desafío
+- Pregunta
+- Opción
+
+---
+
+#### Depende de
+
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Desafío creado.
+- Desafío actualizado.
+- Desafío eliminado.
+- Pregunta agregada.
+- Pregunta actualizada.
+- Pregunta eliminada.
+- Opción agregada.
+- Opción actualizada.
+- Opción eliminada.
+- Desafío superado.
+
+---
+
+#### Reglas
+
+- Un contenido podrá tener cero o un desafío.
+- Todo desafío deberá contener al menos una pregunta.
+- Toda pregunta deberá contener entre dos y cinco opciones.
+- Cada pregunta tendrá una única respuesta correcta.
+- Las preguntas serán respondidas de forma secuencial.
+- El destinatario podrá intentar responder una pregunta las veces que sean necesarias hasta seleccionar la opción correcta.
+- El sistema no revelará cuál era la respuesta correcta cuando el destinatario falle.
+- El progreso del desafío se conservará mientras las respuestas sean correctas.
+- El desafío será considerado superado únicamente cuando todas las preguntas hayan sido respondidas correctamente.
+- Una vez superado el desafío, el contenido permanecerá desbloqueado para futuras visualizaciones.
+- El orden de las preguntas será configurable por el remitente.
+- El orden de las opciones será configurable por el remitente.
+- Mientras exista un desafío deberá contener al menos una pregunta; no se permitirán desafíos vacíos.
+
+---
+
+#### Observaciones
+
+El desafío constituye un mecanismo opcional de interacción dentro de un contenido.
+
+Las preguntas no tendrán un tipo específico (opción múltiple, verdadero/falso, etc.). Todas estarán compuestas por un enunciado y un conjunto de opciones, de las cuales únicamente una será considerada correcta.
+
+La representación visual del desafío, la barra de progreso y las animaciones serán responsabilidad de la aplicación cliente.
+
+El desbloqueo del contenido será responsabilidad del componente Acceso Público una vez que el componente Desafíos confirme que el desafío fue superado.
+
+---
+
+#### Acceso Público
+
+Responsabilidad
+
+Casos de uso
+
+Entidades
+
+Dependencias
+
+Eventos
+
+---
+
+#### Notificaciones
+
+Responsabilidad
+
+Casos de uso
+
+Entidades
+
+Dependencias
+
+Eventos
+
+---
+
+### Relaciones entre Componentes
+
+(Se documentará durante el diseño.)
+
+---
+
+### Diagrama
+
+(Se incorporará posteriormente utilizando Mermaid.)
+
+---
+
+### Observaciones
+
+Pendiente.
+
+## Nivel 4 - Código
+
+Esta sección documentará la organización física del código fuente una vez iniciada la etapa de desarrollo.
+
+Incluirá:
+
+- Organización de módulos.
+- Estructura de carpetas.
+- Convenciones.
+- Patrones utilizados.
+- Principales dependencias.

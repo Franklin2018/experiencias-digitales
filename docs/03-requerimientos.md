@@ -12,7 +12,7 @@ Todos los requerimientos aquí descritos pertenecen exclusivamente al alcance de
 
 # Actores
 
-## Creador
+## Remitente
 
 Es la persona encargada de configurar y preparar la experiencia digital.
 
@@ -24,7 +24,9 @@ Responsabilidades:
 - Definir mensajes personalizados.
 - Configurar la cápsula del tiempo.
 - Generar el código QR.
-
+- Crear reto.
+- Editar reto.
+- Eliminar reto.
 ---
 
 ## Destinatario
@@ -38,6 +40,9 @@ Responsabilidades:
 - Visualizar el contenido.
 - Compartir los detalles.
 - Intentar acceder a la cápsula del tiempo.
+- Aceptar reto.
+- Enviar respuesta del reto.
+- Desbloquear contenido mediante reto.
 
 ---
 
@@ -55,15 +60,16 @@ El sistema deberá permitir configurar una experiencia digital personalizada.
 
 Incluye:
 
+- Información general de la experiencia.
+- Información del remitente.
 - Información del destinatario.
-- Mensaje de bienvenida.
-- Carta.
-- Video personalizado.
-- Reconocimiento.
-- Cápsula del tiempo.
-- Mensajes de cada sección.
-- Condición para desbloquear la cápsula.
-- Número de WhatsApp del creador.
+- Configuración de contenidos.
+- Gestión de archivos asociados a cada contenido.
+- Configuración de mensajes.
+- Configuración de desafíos.
+- Configuración de retos.
+- Configuración de las condiciones de desbloqueo.
+- Número de WhatsApp del remitente.
 
 ---
 
@@ -107,7 +113,7 @@ Si la condición no ha sido aceptada, el contenido permanecerá bloqueado.
 
 ## RF-09 Compartir
 
-El sistema deberá permitir compartir individualmente cada experiencia compatible.
+El sistema deberá permitir compartir individualmente cada contenido compatible.
 
 Ejemplos:
 
@@ -117,14 +123,22 @@ Ejemplos:
 
 ---
 
-## RF-10 WhatsApp
-
-El sistema deberá permitir notificar al creador mediante un mensaje predefinido de WhatsApp cuando el destinatario acepte la condición para desbloquear la cápsula del tiempo.
+## RF-10 Notificacion
+El sistema deberá notificar al remitente cuando el destinatario acepte un reto.
 
 ---
 ## RF-11 Gestión de Archivos
 
-El sistema deberá permitir que cada Contenido gestione uno o varios archivos asociados, dependiendo del tipo de contenido.
+El sistema deberá permitir gestionar los archivos asociados a cada contenido.
+
+La gestión incluirá:
+
+- Agregar archivos.
+- Reemplazar archivos.
+- Eliminar archivos.
+- Ordenar archivos.
+- Validar la cantidad máxima permitida según el tipo de archivo.
+- Validar los tipos de archivo permitidos.
 
 # Requerimientos No Funcionales
 
@@ -167,7 +181,7 @@ La experiencia deberá mantener una navegación fluida entre sus diferentes secc
 ## Reglas Generales
 
 - El sistema estará orientado a una única experiencia digital.
-- Solo existirá un creador para la experiencia.
+- Solo existirá un remitente para la experiencia.
 - No existirá autenticación.
 - No existirá administración de usuarios.
 - La configuración será realizada únicamente por el creador.

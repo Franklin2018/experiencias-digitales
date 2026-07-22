@@ -24,9 +24,6 @@ En la primera versión únicamente se utilizará un archivo para los tipos Carta
 
 La arquitectura permitirá múltiples archivos para soportar futuros tipos de contenido, como galerías o álbumes multimedia.
 
-├── Dominio
-
-├── Mapa Conceptual
 
 ## Diccionario del Dominio
 ### Experiencia
@@ -56,14 +53,14 @@ Cada contenido es independiente y puede corresponder a diferentes tipos de regal
 
 Información conceptual:
 
-- Título
-- Tipo
-- Orden
-- Archivos
-- Mensaje
-- Desafío
-- Compartible
-- Visible
+Contenido
+│
+├── Nombre
+├── Mensaje (Opcional)
+├── Archivos (0..N)
+├── Desafío (0..1)
+└── Reto
+└── Orden
 
 ### Archivos
 
@@ -133,8 +130,1340 @@ Estados previstos para la primera versión:
 - Abierto
 - Finalizado
 
+### Reto
 
+Representa una actividad opcional propuesta por el remitente para que el destinatario acepte realizar una acción definida fuera del sistema.
 
-├── Relaciones
+La aceptación del reto constituye uno de los mecanismos disponibles para desbloquear el contenido asociado.
+
+Información conceptual:
+
+- Contexto
+- Estado
+- Fecha de aceptación
+- Hora de aceptación
+
+### Notificación
+
+Representa un aviso generado por el sistema como consecuencia de un evento del dominio, cuya finalidad es informar al remitente sobre acciones relevantes realizadas por el destinatario.
+
+Información conceptual:
+
+- Evento origen
+- Canal
+- Estado
+- Fecha
+- Hora
+
+---
+
+### Relaciones del Dominio
+
+Las siguientes relaciones describen cómo interactúan conceptualmente las entidades del dominio. Estas relaciones representan reglas de negocio y no corresponden al modelo de datos ni a la implementación técnica.
+
+## Decisiones Arquitectónicas
+
+Esta sección documenta las decisiones estructurales más importantes tomadas durante el diseño del sistema.
+
+Cada decisión representa un acuerdo de arquitectura y servirá como referencia durante el desarrollo para mantener la consistencia del proyecto.
+
+#### Experiencia → Participante
+
+Relación
+
+Una experiencia incluye uno o varios participantes.
+
+Cardinalidad conceptual
+
+- Una experiencia incluye exactamente un remitente y un destinatario.
+- Un participante pertenece a una única experiencia.
+
+#### Experiencia → Contenido
+
+Relación
+
+Una experiencia contiene uno o varios contenidos.
+
+Cardinalidad conceptual
+
+- Una experiencia puede contener uno o varios contenidos.
+- Todo contenido pertenece a una única experiencia.
+
+#### Contenido → Mensaje
+
+Relación
+
+Un contenido puede tener un mensaje asociado.
+
+Cardinalidad conceptual
+
+- Un contenido puede contener cero o un mensaje.
+- Todo mensaje pertenece a un único contenido.
+
+#### Contenido → Archivo
+
+Relación
+
+Un contenido puede incluir archivos.
+
+Cardinalidad conceptual
+
+- Un contenido puede contener cero o varios archivos.
+- Todo archivo pertenece a un único contenido.
+
+#### Contenido → Desafío
+
+Relación
+
+Un contenido puede incorporar un desafío para desbloquear su visualización.
+
+Cardinalidad conceptual
+
+- Un contenido puede contener cero o un desafío.
+- Todo desafío pertenece a un único contenido.
+
+#### Desafío → Pregunta
+
+Relación
+
+Un desafío está compuesto por preguntas.
+
+Cardinalidad conceptual
+
+- Un desafío contiene una o varias preguntas.
+- Toda pregunta pertenece a un único desafío.
+
+#### Pregunta → Opción
+
+Relación
+
+Una pregunta está compuesta por opciones de respuesta.
+
+Cardinalidad conceptual
+
+- Una pregunta contiene dos o más opciones.
+- Toda opción pertenece a una única pregunta.
+
+#### Contenido → Reto
+
+Relación
+
+Un contenido puede incorporar un reto como condición para desbloquear su visualización.
+
+Cardinalidad conceptual
+
+- Un contenido puede contener cero o un reto.
+- Todo reto pertenece a un único contenido.
+
+#### Participante → Notificación
+
+Relación
+
+El remitente recibe notificaciones generadas por eventos relevantes de la experiencia.
+
+Cardinalidad conceptual
+
+- Un participante puede recibir cero o varias notificaciones.
+- Toda notificación pertenece a un único participante.
+
+#### Observaciones
+Las relaciones descritas representan únicamente el dominio del negocio.
+La cardinalidad expresa reglas conceptuales y no restricciones de base de datos.
+Las dependencias entre componentes se documentan en el Modelo C4 y no forman parte de esta sección.
+Los eventos del dominio (como Reto aceptado o Experiencia completada) generan comportamientos entre componentes, pero no constituyen relaciones permanentes entre entidades.
+
+---
+
+### DA-001: Un Contenido estará compuesto por una colección de Archivos.
+
+Cada Contenido podrá estar asociado a uno o varios Archivos.
+
+En la primera versión, los contenidos de tipo Carta, Video y Reconocimiento utilizarán un único archivo, mientras que la arquitectura permitirá soportar múltiples archivos para futuras versiones, como galerías de imágenes, álbumes multimedia u otros tipos de contenido.
+
+---
+
+### DA-002: El comportamiento de un Desafío dependerá de su tipo.
+
+El sistema soportará diferentes tipos de desafío.
+
+Para la primera versión se contemplan:
+
+- Preguntas.
+- Condición.
+
+Cada tipo determinará la interacción disponible para el destinatario.
+
+---
+
+### DA-003: El Código QR no forma parte del dominio del negocio.
+
+El Código QR será únicamente una representación gráfica de la URL pública de una Experiencia.
+
+El acceso al sistema estará determinado por la URL y no por la imagen del código QR.
+
+---
+
+### DA-004: La URL pública utilizará un slug único.
+
+Cada Experiencia dispondrá de un identificador único (slug), utilizado para construir la URL pública.
+
+Este identificador será el elemento utilizado para acceder a la experiencia desde cualquier dispositivo.
+
+---
+
+### DA-005: La arquitectura estará orientada al concepto de Contenido.
+
+Las funcionalidades del sistema no estarán diseñadas específicamente para cartas, videos o reconocimientos.
+
+Todos ellos serán tratados como tipos de Contenido, compartiendo una misma estructura y comportamiento común.
+
+---
+
+### DA-006: El modelo del dominio priorizará la composición sobre la especialización.
+
+Las funcionalidades comunes se implementarán mediante composición de entidades (Contenido, Archivo, Mensaje y Desafío), evitando crear estructuras específicas para cada tipo de contenido.
+
+---
+
+### DA-007: Solo existirán entidades que representen conceptos reales del negocio.
+
+No se crearán entidades únicamente por conveniencia técnica.
+
+Cada entidad deberá representar un concepto del dominio con responsabilidad propia y aportar valor al modelo conceptual del sistema.
+
+### DA-008: La aplicación cliente estará organizada mediante módulos funcionales.
+
+La interfaz de usuario será desarrollada como un único proyecto Angular.
+
+Su organización interna estará basada en módulos funcionales (Feature Modules), manteniendo una separación clara de responsabilidades y favoreciendo la escalabilidad del sistema.
+
+Esta decisión evita la fragmentación en múltiples aplicaciones cliente durante la primera versión del proyecto, sin impedir una futura separación si los requerimientos lo justifican.
+
+### DA-009: Las experiencias no serán eliminadas físicamente de la base de datos.
+
+La eliminación realizada por el remitente corresponderá a una eliminación lógica, modificando el estado o indicador de visibilidad de la experiencia.
+
+Esto permitirá conservar la integridad de la información y evitar enlaces públicos inválidos.
+
+### DA-010: El sistema no modelará entidades específicas como Carta, Video, Galería o Reconocimiento.
+
+Todos ellos serán representados mediante la entidad Contenido, la cual podrá componerse de un mensaje opcional, cero o más archivos y un desafío opcional.
+
+Esta decisión permite extender el sistema sin modificar el modelo del dominio.
+
+### DA-011: 
+- Tipos de archivo permitidos: JPG, JPEG, PNG, WEBP, MP4, WEBM, MOV, MP3, WAV y PDF.
+### DA-012:
+- El tamaño máximo permitido será configurable por tipo de archivo.
+### DA-013:
+- Cada contenido podrá almacenar hasta 20 imágenes, 5 videos, 5 documentos PDF y 5 archivos de audio.
+### DA-014:
+- Al reemplazar un archivo, el anterior será eliminado del almacenamiento.
+### DA-015:
+- Los archivos se almacenarán con un nombre físico generado (UUID), conservando el nombre original como metadato.
+### DA-016:
+- La generación de miniaturas será responsabilidad del proveedor de almacenamiento (Cloudinary).
+### DA-017:
+- Los archivos físicos se almacenarán en Cloudinary y únicamente sus metadatos serán persistidos en PostgreSQL.
+### DA-018:
+- La entidad Archivo contendrá la referencia (contenido_id) hacia el Contenido al que pertenece.
+### DA-019:
+- Los archivos asociados a un contenido podrán ordenarse manualmente por el remitente mediante la interfaz de usuario.
+
+### DA-020: Las preguntas no distinguirán entre modalidades como opción múltiple, verdadero/falso o similares.
+
+- Todas las preguntas estarán compuestas por un enunciado y un conjunto de opciones, de las cuales únicamente una será considerada correcta.
+
+- La representación visual será responsabilidad de la interfaz de usuario.
+
+### DA-021: 
+- Los retos y los desafíos representan mecanismos distintos de desbloqueo y serán modelados como componentes independientes.
+
+### DA-022: 
+La aceptación de un reto será validada por el sistema.
+
+Una vez registrada la aceptación, el componente Retos generará el evento "Reto aceptado".
+
+La notificación al remitente será responsabilidad del componente Notificaciones.
+
+### DA-023:
+- El componente Contenido podrá asociar simultáneamente un desafío y un reto, permitiendo que el remitente configure diferentes mecanismos de acceso anticipado al contenido.
+
 
 └── Arquitectura General
+# Modelo C4
+
+El proyecto será documentado utilizando el modelo C4, con el objetivo de representar la arquitectura del sistema desde diferentes niveles de abstracción.
+
+Cada nivel permitirá comprender el sistema desde una perspectiva distinta, comenzando por el contexto general y finalizando con la estructura interna de los componentes.
+
+El modelo C4 estará compuesto por los siguientes niveles:
+
+- Nivel 1: Contexto
+- Nivel 2: Contenedores
+- Nivel 3: Componentes
+- Nivel 4: Código (Referencia)
+
+## Nivel 1 - Contexto
+
+El sistema permite que un remitente configure una experiencia digital personalizada destinada a un único destinatario.
+
+El remitente administra toda la configuración de la experiencia, mientras que el destinatario accede mediante un enlace o código QR para recorrer los contenidos preparados.
+
+En esta primera versión únicamente intervienen dos actores principales:
+
+- Remitente.
+- Destinatario.
+
+                Remitente
+                     │
+                     │ Configura
+                     ▼
+        ┌────────────────────────┐
+        │                        │
+        │   Sistema de Regalos   │
+        │      Digitales         │
+        │                        │
+        └────────────────────────┘
+                     ▲
+                     │
+                     │ Visualiza
+                     │
+                Destinatario
+
+
+## Nivel 2 - Contenedores
+
+### Objetivo
+
+Mostrar la división del sistema en aplicaciones y servicios principales, así como la forma en que se comunican entre sí.
+                    API REST
+
+        ┌─────────────────────────────┐
+        │        Acceso Público       │
+        └─────────────────────────────┘
+                 │
+                 ▼
+        ┌─────────────────────────────┐
+        │        Experiencias         │
+        ├─────────────────────────────┤
+        │ Participantes               │
+        │ Contenidos                  │
+        │ Mensajes                    │
+        │ Archivos                    │
+        │ Desafíos                    │
+        │ Retos                       │
+        └─────────────────────────────┘
+                 │
+                 ▼
+        ┌─────────────────────────────┐
+        │      Notificaciones         │
+        └─────────────────────────────┘
+                 │
+                 ▼
+      Servicios externos (Push, etc.)
+---
+
+### Descripción
+
+La primera versión estará compuesta por cuatro contenedores principales:
+
+- Aplicación Web (Angular).
+- API REST (NestJS).
+- Base de Datos (PostgreSQL).
+- Almacenamiento de Archivos.
+
+Cada contenedor tendrá una responsabilidad claramente definida y se comunicará únicamente mediante interfaces establecidas.
+
+---
+
+### Elementos
+                   Destinatario
+                         │
+                         ▼
+                Acceso Público
+                         │
+      ┌──────────────────┼──────────────────┐
+      ▼                  ▼                  ▼
+ Experiencias      Contenidos        Participantes
+                         │
+      ┌──────────────────┼──────────────────┐
+      ▼                  ▼                  ▼
+ Mensajes          Archivos          Desafíos
+                                          │
+                                          ▼
+                                       Retos
+                                          │
+                                          ▼
+                                  Notificaciones
+                                          │
+                                          ▼
+                               Servicios de entrega
+
+#### Aplicación Web (Angular)
+
+Responsabilidad
+
+Proporcionar la interfaz gráfica para el creador y el destinatario.
+
+Funciones principales
+
+- Configuración de experiencias.
+- Administración de contenidos.
+- Visualización pública.
+- Gestión de desafíos.
+- Compartir contenidos.
+
+---
+
+#### API REST (NestJS)
+
+Responsabilidad
+
+Centralizar toda la lógica de negocio del sistema.
+
+Funciones principales
+
+- Gestión de experiencias.
+- Gestión de contenidos.
+- Gestión de archivos.
+- Gestión de mensajes.
+- Gestión de desafíos.
+- Gestión de Retos.
+- Generación de enlaces.
+- Generación de códigos QR.
+- Notificaciones.
+- Control de estados.
+
+---
+
+#### Base de Datos (PostgreSQL)
+
+Responsabilidad
+
+Persistir toda la información del sistema.
+
+Información almacenada
+
+- Experiencias.
+- Participantes.
+- Contenidos.
+- Archivos.
+- Mensajes.
+- Desafíos.
+- Estados.
+- Retos.
+
+---
+
+#### Almacenamiento de Archivos
+
+Responsabilidad
+
+Almacenar todos los recursos multimedia asociados a los contenidos.
+
+Archivos soportados
+
+- Imágenes.
+- Videos.
+- Documentos PDF.
+- Audio (futuras versiones).
+
+---
+
+### Relaciones
+
+               Angular
+                  │
+                  ▼
+               consume
+                  │
+                  ▼
+               API REST
+                  │
+                  ▼
+               consulta
+                  │
+                  ▼
+               PostgreSQL
+                  │
+                  ▼
+               referencia
+                  │
+                  ▼
+               Archivos
+
+---
+
+### Diagrama
+
+(Se incorporará posteriormente utilizando Mermaid.)
+
+---
+
+### Observaciones
+
+La Aplicación Web será un único proyecto Angular organizado mediante módulos funcionales.
+
+La API será desarrollada utilizando NestJS siguiendo una arquitectura modular.
+
+El almacenamiento de archivos permanecerá desacoplado de la lógica del negocio, permitiendo sustituir el proveedor de almacenamiento sin afectar el resto del sistema.
+
+                 Remitente
+                      │
+                      ▼
+             Angular (Panel)
+                      │
+                      ▼
+               NestJS API
+               │         │
+               ▼         ▼
+          PostgreSQL   Archivos
+
+                      ▲
+
+                 Destinatario
+
+                      │
+
+                 Angular (Público)
+
+## Nivel 3 - Componentes
+
+### Objetivo
+
+Describir la organización interna de la API mediante componentes funcionales basados en el dominio del negocio.
+Un componente del C4 Nivel 3 representa una unidad de responsabilidad dentro de un contenedor.
+
+En nuestro caso, el contenedor es la API REST (NestJS).
+
+Por eso vamos a describir qué hace el componente, qué administra y con quién se comunica.
+---
+- Experiencias
+- Participantes
+- Contenidos
+- Archivos
+- Mensajes
+- Desafíos
+- Retos
+- Acceso Público
+- Notificaciones
+
+### Componentes
+
+### Componente: Experiencias
+
+#### Objetivo
+
+Administrar el ciclo de vida de una experiencia digital y coordinar los componentes que la conforman.
+
+---
+
+#### Responsabilidad
+
+Gestionar la creación, configuración, publicación, consulta y administración de las experiencias del sistema.
+
+La experiencia representa el elemento principal del dominio y actúa como punto de integración de los demás componentes.
+
+---
+
+#### Casos de uso
+
+- Crear experiencia.
+- Editar experiencia.
+- Eliminar experiencia (lógica).
+- Duplicar experiencia.
+- Listar experiencias.
+- Obtener experiencia.
+- Publicar experiencia.
+- Vista previa.
+
+---
+
+#### Entidades
+
+- Experiencia
+- Estado
+
+---
+
+#### Depende de
+
+- Participantes
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+- Notificaciones
+
+---
+
+#### Eventos
+
+Produce:
+
+- Experiencia creada.
+- Experiencia actualizada.
+- Experiencia publicada.
+- Experiencia desactivada.
+- Estado actualizado.
+
+Consume:
+
+- Apertura registrada.
+
+---
+
+#### Reglas
+
+- Toda experiencia deberá tener un único remitente.
+- Toda experiencia deberá tener un único destinatario.
+- Toda experiencia deberá contener al menos un contenido antes de ser publicada.
+- El slug público deberá ser único.
+- Una experiencia publicada no podrá modificar su slug.
+- La eliminación realizada por el remitente será lógica.
+- El estado de la experiencia será administrado únicamente por este componente.
+
+---
+
+#### Observaciones
+
+Este componente constituye el Aggregate Root del dominio y coordina la interacción con los componentes Participantes y Contenidos.
+
+---
+
+### Componente: Participantes
+
+#### Objetivo
+
+Administrar la información del remitente y del destinatario asociada a una experiencia.
+
+---
+
+#### Responsabilidad
+
+Gestionar los datos personales de los participantes de una experiencia y mantener su relación con la experiencia.
+
+---
+
+#### Casos de uso
+
+- Configurar remitente.
+- Editar remitente.
+- Configurar destinatario.
+- Editar destinatario.
+
+---
+
+#### Entidades
+
+- Remitente
+- Destinatario
+
+---
+
+#### Depende de
+
+- Experiencias
+
+---
+
+#### Es utilizado por
+
+- Experiencias
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Remitente actualizado.
+- Destinatario actualizado.
+
+---
+
+#### Reglas
+
+- Toda experiencia deberá tener un único remitente.
+- Toda experiencia deberá tener un único destinatario.
+- El destinatario podrá no tener correo electrónico.
+- El teléfono será opcional.
+- La fecha de cumpleaños almacenará únicamente día y mes.
+
+---
+
+#### Observaciones
+
+La arquitectura permitirá evolucionar en futuras versiones hacia una relación de un remitente con múltiples destinatarios sin modificar el resto de los componentes.
+
+---
+
+### Componente: Contenidos
+
+#### Objetivo
+
+Administrar los contenidos que conforman una experiencia digital.
+
+---
+
+#### Responsabilidad
+
+Gestionar la creación, organización y configuración de los contenidos pertenecientes a una experiencia.
+
+Cada contenido representa una unidad de información independiente dentro de la experiencia.
+
+---
+
+#### Casos de uso
+
+- Crear contenido.
+- Editar contenido.
+- Eliminar contenido.
+- Ordenar contenidos.
+- Ocultar contenido.
+
+---
+
+#### Entidades
+
+- Contenido
+
+---
+
+#### Depende de
+
+- Experiencias
+
+---
+
+#### Es utilizado por
+
+- Archivos
+- Mensajes
+- Desafíos
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Contenido creado.
+- Contenido actualizado.
+- Contenido eliminado.
+- Orden actualizado.
+
+---
+
+#### Reglas
+
+- Toda experiencia deberá contener al menos un contenido antes de ser publicada.
+- El remitente podrá crear múltiples contenidos.
+- Cada contenido podrá tener un mensaje asociado (opcional).
+- Cada contenido podrá contener cero o más archivos.
+- Cada contenido podrá tener cero o un desafío.
+- El orden de visualización será configurable por el remitente.
+---
+
+#### Observaciones
+
+El componente Contenidos actúa como elemento de composición del dominio, integrando archivos, mensajes y desafíos sin asumir la responsabilidad de administrarlos.
+
+---
+
+### Componente: Archivos
+
+#### Objetivo
+
+Administrar los archivos asociados a los contenidos de una experiencia, garantizando su almacenamiento, validación y disponibilidad durante todo el ciclo de vida de la experiencia.
+
+---
+
+#### Responsabilidad
+
+Gestionar la carga, reemplazo, eliminación, consulta y organización de los archivos pertenecientes a un contenido, sin conocer el propósito o significado del mismo.
+
+---
+
+#### Casos de uso
+
+- Subir archivo.
+- Obtener archivo.
+- Reemplazar archivo.
+- Eliminar archivo.
+- Ordenar archivos.
+
+---
+
+#### Entidades
+
+- Archivo
+
+---
+
+#### Depende de
+
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Archivo cargado.
+- Archivo reemplazado.
+- Archivo eliminado.
+- Orden de archivos actualizado.
+
+---
+
+#### Reglas
+
+- Un contenido podrá contener cero o más archivos.
+- Solo se permitirán archivos de tipo JPG, JPEG, PNG, WEBP, MP4, WEBM, MOV, MP3, WAV y PDF.
+- El tamaño máximo permitido será configurable según el tipo de archivo.
+- Un contenido podrá contener como máximo:
+  - 20 imágenes.
+  - 5 videos.
+  - 5 documentos PDF.
+  - 5 archivos de audio.
+- Al reemplazar un archivo, el archivo anterior será eliminado del almacenamiento.
+- Los archivos físicos serán almacenados en Cloudinary.
+- La base de datos almacenará únicamente los metadatos del archivo.
+- El nombre físico del archivo será generado automáticamente por el sistema para garantizar su unicidad.
+- El remitente podrá modificar el orden de visualización de los archivos.
+
+---
+
+#### Observaciones
+
+Cada archivo pertenecerá a un único contenido mediante la relación `Archivo → contenido_id`.
+
+El orden de presentación será independiente del orden de almacenamiento físico y será administrado mediante el atributo `orden`.
+
+La generación de miniaturas y transformaciones de imágenes será delegada al proveedor de almacenamiento (Cloudinary).
+
+---
+
+### Componente: Mensajes
+
+#### Objetivo
+
+Administrar los mensajes asociados a los contenidos de una experiencia.
+
+---
+
+#### Responsabilidad
+
+Gestionar el texto que acompaña un contenido, proporcionando contexto, una dedicatoria, una reflexión o cualquier mensaje que el remitente desee transmitir antes de presentar el contenido.
+
+---
+
+#### Casos de uso
+
+- Crear mensaje.
+- Editar mensaje.
+- Eliminar mensaje.
+
+---
+
+#### Entidades
+
+- Mensaje
+
+---
+
+#### Depende de
+
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Mensaje creado.
+- Mensaje actualizado.
+- Mensaje eliminado.
+
+---
+
+#### Reglas
+
+- Un contenido podrá tener cero o un mensaje.
+- El mensaje será opcional.
+- El mensaje almacenará únicamente texto.
+- Se permitirán saltos de línea y caracteres Unicode (incluyendo emojis).
+- La longitud máxima será de 3000 caracteres.
+
+---
+
+#### Observaciones
+
+El mensaje representa la introducción o contexto del contenido.
+
+La presentación visual del mensaje será responsabilidad de la aplicación cliente.
+
+Cuando un contenido no posea archivos asociados, la interfaz podrá utilizar el mensaje para generar automáticamente una tarjeta visual.
+
+---
+
+### Componente: Desafíos
+
+#### Objetivo
+
+Administrar los desafíos asociados a un contenido de una experiencia, permitiendo al remitente crear una dinámica interactiva que el destinatario deberá superar para desbloquear el contenido.
+
+---
+
+#### Responsabilidad
+
+Gestionar la creación, configuración y validación de los desafíos, incluyendo sus preguntas, opciones de respuesta y reglas necesarias para determinar cuándo un desafío ha sido superado.
+
+---
+
+#### Casos de uso
+
+- Crear desafío.
+- Editar desafío.
+- Eliminar desafío.
+- Agregar preguntas.
+- Editar preguntas.
+- Eliminar preguntas.
+- Agregar opciones.
+- Editar opciones.
+- Eliminar opciones.
+- Resolver desafío.
+
+---
+
+#### Entidades
+
+- Desafío
+- Pregunta
+- Opción
+
+---
+
+#### Depende de
+
+- Contenidos
+
+---
+
+#### Es utilizado por
+
+- Acceso Público
+
+---
+
+#### Eventos
+
+Produce:
+
+- Desafío creado.
+- Desafío actualizado.
+- Desafío eliminado.
+- Pregunta agregada.
+- Pregunta actualizada.
+- Pregunta eliminada.
+- Opción agregada.
+- Opción actualizada.
+- Opción eliminada.
+- Desafío superado.
+
+---
+
+#### Reglas
+
+- Un contenido podrá tener cero o un desafío.
+- Todo desafío deberá contener al menos una pregunta.
+- Toda pregunta deberá contener entre dos y cinco opciones.
+- Cada pregunta tendrá una única respuesta correcta.
+- Las preguntas serán respondidas de forma secuencial.
+- El destinatario podrá intentar responder una pregunta las veces que sean necesarias hasta seleccionar la opción correcta.
+- El sistema no revelará cuál era la respuesta correcta cuando el destinatario falle.
+- El progreso del desafío se conservará mientras las respuestas sean correctas.
+- El desafío será considerado superado únicamente cuando todas las preguntas hayan sido respondidas correctamente.
+- Una vez superado el desafío, el contenido permanecerá desbloqueado para futuras visualizaciones.
+- El orden de las preguntas será configurable por el remitente.
+- El orden de las opciones será configurable por el remitente.
+- Mientras exista un desafío deberá contener al menos una pregunta; no se permitirán desafíos vacíos.
+
+---
+
+#### Observaciones
+
+El desafío constituye un mecanismo opcional de interacción dentro de un contenido.
+
+Las preguntas no tendrán un tipo específico (opción múltiple, verdadero/falso, etc.). Todas estarán compuestas por un enunciado y un conjunto de opciones, de las cuales únicamente una será considerada correcta.
+
+La representación visual del desafío, la barra de progreso y las animaciones serán responsabilidad de la aplicación cliente.
+
+El desbloqueo del contenido será responsabilidad del componente Acceso Público una vez que el componente Desafíos confirme que el desafío fue superado.
+
+---
+### Componente: Retos
+#### Objetivos
+El componente Retos administra las actividades opcionales propuestas por el remitente y controla el proceso de aceptación por parte del destinatario, registrando dicha aceptación y permitiendo el desbloqueo del contenido asociado.
+
+Destinatario
+      │
+      ▼
+Visualiza reto
+      │
+      ▼
+Aceptar / Cancelar
+      │
+      ├──────────────► Cancelar
+      │                     │
+      │                     ▼
+      │             Regresar a la vista anterior
+      │
+      ▼
+Registrar aceptación
+      │
+      ├── Actualizar estado
+      ├── Registrar fecha y hora
+      ├── Desbloquear contenido
+      └── Generar evento
+              "Reto aceptado"
+                     │
+                     ▼
+            Componente Notificaciones
+
+#### Responsabilidad
+Administrar la creación, configuración y aceptación de los retos asociados a un contenido.
+
+Cuando el destinatario acepte un reto, el componente registrará la aceptación, actualizará su estado, registrará la fecha y hora correspondiente y generará el evento que permitirá continuar con el proceso de notificación definido por el sistema.
+
+#### Casos de uso
+- Crear reto.
+- Editar reto.
+- Eliminar reto.
+- Consultar reto.
+- Aceptar reto.
+
+#### Entidades
+- Retos
+
+#### Depende de
+- Contenidos
+
+#### Es utilizado por
+- Acceso Público
+- Notificaciones
+
+#### Eventos
+- Reto creado.
+- Reto actualizado.
+- Reto eliminado.
+- Reto aceptado.
+
+#### Reglas
+- Un contenido podrá tener cero o un reto.
+- El reto será opcional.
+- El destinatario podrá aceptar o cancelar el reto.
+- Si el destinatario cancela el reto, no se registrará ninguna modificación y el contenido permanecerá bloqueado.
+- La aceptación del reto será registrada por el sistema.
+- Al aceptar el reto, se almacenará la fecha y hora de aceptación.
+- Una vez aceptado el reto, el contenido permanecerá desbloqueado para futuras visualizaciones.
+- La aceptación del reto generará el evento "Reto aceptado".
+- El envío de notificaciones no será responsabilidad de este componente.
+
+#### Observaciones
+El reto representa un mecanismo de interacción basado en la aceptación de una actividad propuesta por el remitente.
+
+A diferencia del componente Desafíos, el componente Retos no evalúa respuestas ni verifica el cumplimiento de actividades realizadas fuera del sistema.
+
+Su responsabilidad finaliza cuando registra la aceptación del destinatario y genera el evento correspondiente para que otros componentes continúen el flujo del proceso.
+
+---
+
+### Componente: Acceso Público
+
+#### Objetivo
+
+Coordinar el acceso del destinatario a una experiencia digital, garantizando que el recorrido y la visualización de los contenidos respeten las reglas definidas por el remitente.
+
+
+                 Destinatario
+                       │
+                       ▼
+              Acceso Público
+      ┌──────────┼───────────┐
+      ▼          ▼           ▼
+ Experiencias Contenidos Participantes
+      │          │
+      ▼          ▼
+ Mensajes     Archivos
+      │          │
+      ▼          ▼
+ Desafíos     Retos
+---
+
+#### Responsabilidad
+
+Gestionar la navegación pública de una experiencia digital, coordinando la interacción entre los componentes del dominio para presentar los contenidos disponibles, controlar el orden del recorrido, validar las condiciones de acceso y determinar cuándo la experiencia ha sido completada.
+
+---
+
+#### Casos de uso
+
+- Acceder mediante URL pública.
+- Acceder a la experiencia.
+- Navegar por la experiencia.
+- Visualizar contenido.
+- Compartir contenido.
+- Intentar acceder a un contenido.
+- Finalizar experiencia.
+
+---
+
+#### Entidades
+
+Ninguna.
+
+---
+
+#### Depende de
+
+- Experiencias
+- Participantes
+- Contenidos
+- Archivos
+- Mensajes
+- Desafíos
+- Retos
+
+---
+
+#### Es utilizado por
+
+- Destinatario
+
+---
+
+#### Eventos
+
+Produce:
+
+- Apertura registrada.
+- Contenido visualizado.
+- Experiencia completada.
+
+Consume:
+
+- Desafío superado.
+- Reto aceptado.
+---
+
+#### Reglas
+
+- El acceso a la experiencia se realizará mediante el slug público de la experiencia.
+- Solo podrán visualizarse las experiencias publicadas.
+- Durante la primera visualización, el destinatario deberá recorrer los contenidos respetando el orden definido por el remitente.
+- Una vez completada la experiencia, el destinatario podrá acceder libremente a cualquier contenido disponible.
+- Si un contenido posee un mensaje asociado, este será mostrado antes del contenido correspondiente.
+- Si un contenido posee un desafío pendiente, el acceso al contenido dependerá del resultado informado por el componente Desafíos.
+- Si un contenido posee un reto pendiente, el acceso al contenido dependerá del resultado informado por el componente Retos.
+- Una vez que un desafío haya sido superado, no volverá a solicitarse para futuras visualizaciones del mismo contenido.
+- Una vez que un reto haya sido aceptado, no volverá a solicitarse para futuras visualizaciones del mismo contenido.
+- Los contenidos configurados para estar disponibles en una fecha futura permanecerán bloqueados hasta que dicha condición se cumpla o exista otro mecanismo configurado para habilitar su acceso.
+- Una experiencia será considerada completada cuando el destinatario haya visualizado todos los contenidos disponibles durante el recorrido.
+- Los contenidos bloqueados únicamente por una fecha futura no impedirán que una experiencia sea considerada completada, siempre que exista al menos otro contenido disponible para finalizar el recorrido.
+- Si la experiencia está compuesta únicamente por contenidos bloqueados por una fecha futura, no podrá considerarse completada hasta que alguno de ellos sea visualizado.
+- Si una experiencia deja de estar disponible, el destinatario visualizará un mensaje informativo en lugar de un error técnico.
+
+---
+
+#### Observaciones
+
+El componente Acceso Público no administra entidades propias ni implementa reglas de negocio pertenecientes a otros componentes.
+
+Su responsabilidad consiste en coordinar el recorrido del destinatario consultando el estado proporcionado por los componentes especializados del dominio.
+
+La validación de desafíos corresponde exclusivamente al componente Desafíos.
+
+La validación de retos corresponde exclusivamente al componente Retos.
+
+La disponibilidad de la experiencia corresponde al componente Experiencias.
+
+La representación visual de la navegación, las tarjetas, los carruseles, las animaciones y cualquier otro elemento de la interfaz será responsabilidad exclusiva de la aplicación cliente.
+
+---
+
+### Componente: Notificaciones
+
+#### Objetivo
+
+Administrar las notificaciones generadas por los eventos relevantes del dominio, conservando un historial permanente para el remitente y coordinando su entrega mediante los mecanismos de comunicación disponibles.
+
+---
+
+#### Responsabilidad
+
+Crear, almacenar, consultar y actualizar las notificaciones generadas por los eventos del dominio, gestionando su estado de entrega y permitiendo al remitente consultar su historial de notificaciones.
+
+Notificaciones: Responsable de procesar los eventos del dominio que requieren informar al remitente, administrando el ciclo de vida de las notificaciones y delegando su entrega al mecanismo de comunicación configurado por la aplicación.
+
+Experiencias
+        │
+        ▼
+Contenidos
+        │
+        ▼
+Mensajes / Archivos / Desafíos / Retos
+        │
+        ▼
+Acceso Público
+        │
+        ▼
+Experiencia completada
+        │
+        ├──────────────► Notificaciones
+        │                       ▲
+        │                       │
+Reto aceptado ──────────────────┘
+---
+
+#### Casos de uso
+
+- Crear notificación.
+- Consultar notificaciones.
+- Consultar notificaciones no leídas.
+- Marcar notificación como leída.
+- Procesar envío de notificación.
+
+---
+
+#### Entidades
+
+- Notificación
+
+---
+
+#### Depende de
+
+- Retos → produce Reto aceptado.
+- Acceso Público → produce Experiencia completada.
+
+---
+
+#### Es utilizado por
+
+- Remitente
+
+---
+
+#### Eventos
+
+Produce:
+
+- Notificación creada.
+- Notificación enviada.
+
+Consume:
+
+- Reto aceptado.
+- Experiencia completada.
+
+---
+
+#### Reglas
+
+- Solo los eventos definidos como notificables generarán una notificación.
+- Cada evento notificable generará una única notificación.
+- Toda notificación deberá almacenarse antes de iniciar el proceso de entrega.
+- Cada notificación conservará el mensaje generado por el sistema en el momento de su creación.
+- Las notificaciones formarán parte del historial permanente del remitente.
+- El historial permitirá consultar todas las notificaciones o únicamente las no leídas.
+- El remitente podrá marcar una notificación como leída.
+- El fallo en la entrega de una notificación no afectará el flujo principal de la experiencia del destinatario.
+- Cuando la entrega falle, la notificación permanecerá pendiente hasta que el sistema pueda reintentar su envío.
+- El mecanismo utilizado para entregar la notificación será responsabilidad exclusiva del componente y podrá variar sin afectar al dominio.
+
+---
+
+#### Observaciones
+
+El componente Notificaciones desacopla los eventos del dominio de los mecanismos de comunicación utilizados para informar al remitente.
+
+Su responsabilidad no consiste únicamente en entregar notificaciones, sino también en conservar un historial permanente de las mismas como parte del dominio de la aplicación.
+
+Los proveedores de entrega (Push, correo electrónico, servicios de mensajería u otros) constituyen detalles de infraestructura y no forman parte del modelo de dominio.
+
+El componente únicamente reacciona a los eventos del dominio definidos como notificables.
+
+La generación de una notificación y su entrega representan procesos independientes; por ello, un fallo durante la entrega nunca modificará el resultado de la operación de negocio que originó el evento.
+
+---
+
+### Relaciones entre Componentes
+                    API REST
+
+                     │
+      ┌──────────────┴──────────────┐
+      │                             │
+      ▼                             ▼
+ Acceso Público              Experiencias
+                                    │
+      ┌─────────────────────────────┼─────────────────────────────┐
+      ▼                             ▼                             ▼
+ Participantes                Contenidos                   Notificaciones
+                                    │
+           ┌────────────────────────┼────────────────────────┐
+           ▼                        ▼                        ▼
+      Mensajes                 Archivos                Desafíos
+                                                              │
+                                                              ▼
+                                                           Retos
+                                                              │
+                                                              ▼
+                                             Servicio de entrega de notificaciones
+
+(Se documentará durante el diseño.)
+
+---
+
+### Diagrama
+
+(Se incorporará posteriormente utilizando Mermaid.)
+
+---
+
+### Observaciones
+
+Pendiente.
+
+## Nivel 4 - Código
+
+Esta sección documentará la organización física del código fuente una vez iniciada la etapa de desarrollo.
+
+Incluirá:
+
+- Organización de módulos.
+- Estructura de carpetas.
+- Convenciones.
+- Patrones utilizados.
+- Principales dependencias.

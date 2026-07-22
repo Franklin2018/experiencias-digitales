@@ -53,7 +53,7 @@ La cápsula del tiempo permanecerá bloqueada hasta que el destinatario acepte l
 
 ## RN-07
 
-Una vez aceptada la condición, el sistema permitirá generar una notificación mediante WhatsApp al creador.
+Una vez aceptada el reto, el sistema permitirá generar una notificación push al remitente.
 
 ---
 
@@ -65,43 +65,51 @@ Cada elemento compatible podrá compartirse individualmente.
 
 ## RN-09
 
-Toda la información de la experiencia será configurada desde la página de configuración.
+Toda la configuración de una experiencia será administrada mediante las funcionalidades previstas por el sistema.
 
 ---
 
 ## RN-10
 
-Todo Contenido deberá tener un archivo asociado que represente el elemento principal de la experiencia.
+Todo Contenido constituirá una unidad funcional independiente dentro de una Experiencia.
+
+Su composición dependerá de su configuración y podrá incluir archivos, mensajes, desafíos y retos.
 
 ---
 
 ## RN-11
 
-Todo Contenido podrá incluir un mensaje personalizado que acompañe o introduzca dicho contenido.
+Todo Contenido podrá tener cero o más archivos asociados, dependiendo de su configuración.
 
 ---
 
 ## RN-12
 
-Todo Contenido podrá incluir un desafío opcional para controlar el acceso al mismo.
+Todo Contenido podrá incluir un mensaje personalizado que acompañe o introduzca dicho contenido.
 
 ---
 
 ## RN-13
 
-Los mensajes podrán pertenecer a la Experiencia o a un Contenido, dependiendo del momento en que deban mostrarse.
+Todo Contenido podrá incluir un desafío y/o un reto opcional para controlar el acceso o la interacción definida por el remitente.
 
 ---
 
 ## RN-14
 
-Cada Experiencia deberá contar con un identificador único (slug) utilizado para construir la URL pública de acceso.
+Los mensajes podrán pertenecer a la Experiencia o a un Contenido, dependiendo del momento en que deban mostrarse.
+
+---
 
 ## RN-15
 
-Todo Contenido estará compuesto por una colección de Archivos.
+Cada Experiencia deberá contar con un identificador único (slug) utilizado para construir la URL pública de acceso.
 
-La cantidad de archivos dependerá del tipo de contenido.
+## RN-16
+
+Todo Contenido podrá estar compuesto por una colección de Archivos.
+
+La cantidad de archivos dependerá del tipo y de la configuración del contenido.
 
 # Riesgos
 
@@ -165,45 +173,39 @@ El despliegue de la aplicación estará disponible durante el tiempo que la expe
 
 ## RS-01
 
-Solo existirá una experiencia activa.
+No existirá autenticación.
 
 ---
 
 ## RS-02
 
-No existirá autenticación.
+No existirá administración de usuarios.
 
 ---
 
 ## RS-03
 
-No existirá administración de usuarios.
+La configuración será realizada únicamente por el creador.
 
 ---
 
 ## RS-04
 
-La configuración será realizada únicamente por el creador.
+La aplicación deberá funcionar correctamente tanto en dispositivos móviles como en computadoras.
 
 ---
 
 ## RS-05
 
-La aplicación deberá funcionar correctamente tanto en dispositivos móviles como en computadoras.
+La primera versión será desarrollada utilizando Angular y NestJS.
 
 ---
 
 ## RS-06
 
-La primera versión será desarrollada utilizando Angular y NestJS.
-
----
-
-## RS-07
-
 El despliegue deberá realizarse utilizando servicios compatibles con el stack tecnológico seleccionado.
 
-## RS-08
+## RS-07
 
 La primera versión utilizará un único archivo para los contenidos Carta, Video y Reconocimiento.
 

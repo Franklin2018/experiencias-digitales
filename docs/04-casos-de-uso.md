@@ -31,11 +31,11 @@ Crear una nueva experiencia digital.
 
 Actor
 
-- Creador
+- Remitente
 
 Descripción
 
-Registrar la información principal del destinatario y de la experiencia.
+Registrar la información principal del remitente, destinatario y de la experiencia.
 
 ---
 
@@ -191,7 +191,18 @@ Actor
 
 Descripción
 
-Abrir WhatsApp con un mensaje predefinido para informar que la condición fue aceptada.
+Cuando un reto es aceptado por el destinatario, se ejecuta el evento para enviar la
+notificación al remitente.
+
+Evento
+
+↓
+
+Componente Notificaciones
+
+↓
+
+Canal de entrega
 
 ---
 
@@ -203,7 +214,7 @@ Actor
 
 Descripción
 
-Compartir una experiencia específica mediante las opciones disponibles.
+Compartir un contenido específico mediante las opciones disponibles.
 
 ---
 
@@ -221,8 +232,158 @@ Concluir el recorrido por la experiencia digital.
 
 Actor
 
-- Creador
+- Remitente
 
 Descripción
 
-Permitir asociar uno o varios archivos a un contenido según su tipo.
+Administrar los archivos asociados a un contenido, permitiendo agregarlos, reemplazarlos, eliminarlos y definir su orden de visualización.
+
+## CU-19 Crear mensaje
+
+Actor
+
+- Remitente
+
+Descripción
+
+Crear un mensaje personalizado asociado a un contenido.
+
+---
+
+## CU-20 Editar mensaje
+
+Actor
+
+- Remitente
+
+Descripción
+
+Modificar el mensaje asociado a un contenido.
+
+---
+
+## CU-21 Eliminar mensaje
+
+Actor
+
+- Remitente
+
+Descripción
+
+Eliminar el mensaje asociado a un contenido.
+
+## CU-22 Crear desafío
+
+Actor
+
+- Remitente
+
+Descripción
+
+Crear un desafío asociado a un contenido.
+
+---
+
+## CU-23 Editar desafío
+
+Actor
+
+- Remitente
+
+Descripción
+
+Modificar la configuración de un desafío.
+
+---
+
+## CU-24 Eliminar desafío
+
+Actor
+
+- Remitente
+
+Descripción
+
+Eliminar un desafío de un contenido.
+
+---
+
+## CU-25 Administrar preguntas
+
+Actor
+
+- Remitente
+
+Descripción
+
+Agregar, editar, eliminar y ordenar las preguntas pertenecientes a un desafío.
+
+---
+
+## CU-26 Administrar opciones
+
+Actor
+
+- Remitente
+
+Descripción
+
+Agregar, editar, eliminar y ordenar las opciones pertenecientes a una pregunta.
+
+---
+
+## CU-27 Resolver desafío
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Responder las preguntas de un desafío para desbloquear el contenido asociado.
+
+## CU-28 Crear reto
+
+Actor
+
+- Remitente
+
+Descripción
+
+Crear un reto asociado a un contenido.
+
+---
+
+## CU-29 Editar reto
+
+Actor
+
+- Remitente
+
+Descripción
+
+Modificar la configuración de un reto.
+
+---
+
+## CU-30 Eliminar reto
+
+Actor
+
+- Remitente
+
+Descripción
+
+Eliminar un reto asociado a un contenido.
+
+---
+
+## CU-31 Resolver reto
+
+Actor
+
+- Destinatario
+
+Descripción
+
+Realizar la acción requerida por el reto para continuar con el proceso definido por el remitente.

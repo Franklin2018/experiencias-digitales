@@ -4,11 +4,11 @@
 
 Versión
 
-v0.2.0
+v0.3.0
 
 Fase actual
 
-Fase 2 - Diseño
+00-plan-del-proyecto.md
 
 ## Tecnologías
 
