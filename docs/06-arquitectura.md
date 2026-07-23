@@ -597,9 +597,239 @@ Archivos soportados
 
 ### Diagrama
 
-(Se incorporará posteriormente utilizando Mermaid.)
+### Diagrama — Modelo C4 Nivel 2 (Contenedores)
+---
+```mermaid
+flowchart LR
+
+%%========================
+%% Actores
+%%========================
+R([👤 Remitente])
+D([👤 Destinatario])
+
+%%========================
+%% Límite del sistema
+%%========================
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+    WEB["🌐 Aplicación Web<br/>Angular"]
+
+    API["⚙️ API REST<br/>NestJS"]
+
+    DB[("🗄️ PostgreSQL")]
+
+    STORAGE["📁 Almacenamiento<br/>de Archivos"]
+
+    WEB -->|Consume API REST| API
+    API -->|Lee / Escribe| DB
+    API -->|Gestiona archivos| STORAGE
+
+end
+
+%%========================
+%% Servicio externo
+%%========================
+CLOUD["☁️ Cloudinary<br/>(Proveedor de almacenamiento)"]
+
+STORAGE -->|Almacena archivos físicos| CLOUD
+
+%%========================
+%% Actores
+%%========================
+R -->|Configura experiencias| WEB
+D -->|Accede mediante URL / QR| WEB
+
+%%========================
+%% Estilos
+%%========================
+classDef actor fill:#FFF3CD,stroke:#C9A227,color:#000,stroke-width:2px;
+
+classDef web fill:#D6EAF8,stroke:#2E86C1,color:#000,stroke-width:2px;
+
+classDef api fill:#D5F5E3,stroke:#239B56,color:#000,stroke-width:2px;
+
+classDef db fill:#FADBD8,stroke:#CB4335,color:#000,stroke-width:2px;
+
+classDef storage fill:#FCF3CF,stroke:#B7950B,color:#000,stroke-width:2px;
+
+classDef external fill:#F4ECF7,stroke:#8E44AD,color:#000,stroke-width:2px,stroke-dasharray: 6 4;
+
+class R,D actor
+class WEB web
+class API api
+class DB db
+class STORAGE storage
+class CLOUD external
+```
+---
+
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Actores
+%% ==========================================================
+
+R["👤 Remitente"]
+D["👤 Destinatario"]
+
+%% ==========================================================
+%% Sistema
+%% ==========================================================
+
+subgraph SYS["Sistema de Regalos Digitales"]
+
+direction TB
+
+WEB["Aplicación Web<br/><br/><b>Angular</b><hr/>• Panel del Remitente<br/>• Acceso Público del Destinatario"]
+
+API["API REST<br/><br/><b>NestJS</b>"]
+
+DB[("Base de Datos<br/><br/><b>PostgreSQL</b>")]
+
+WEB -->|Consume API REST| API
+API -->|Persiste información| DB
+
+end
+
+%% ==========================================================
+%% Sistemas externos
+%% ==========================================================
+
+CLOUD["Sistema Externo<br/><br/><b>Cloudinary</b>"]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+R -->|Configura experiencias| WEB
+D -->|Visualiza experiencias| WEB
+
+API -->|Gestiona archivos| CLOUD
+
+%% ==========================================================
+%% Estilos
+%% ==========================================================
+
+classDef actor fill:#D6EAF8,stroke:#2E86C1,stroke-width:2px,color:#000;
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+classDef external fill:#EBEDEF,stroke:#5D6D7E,stroke-width:2px,color:#000;
+
+class R,D actor;
+class WEB,API container;
+class DB database;
+class CLOUD external;
+```
 
 ---
+```mermaid 
+flowchart TB
+    subgraph Leyenda[" "]
+        direction LR
+        ACTOR["👤 Actor"]:::actor
+        CONTAINER["📦 Contenedor"]:::container
+        DATABASE["🗄️ Base de Datos"]:::database
+        EXTERNAL["☁️ Servicio Externo"]:::external
+    end
+
+    R["👤 Remitente"]
+    D["👤 Destinatario"]
+
+    subgraph SISTEMA["Sistema de Regalos Digitales"]
+        subgraph WEB["📦 Aplicación Web (Angular)"]
+            direction TB
+            PANEL["Panel de Configuración"]
+            PUBLICO["Acceso Público"]
+        end
+
+        API["📦 API REST (NestJS)"]
+        DB["🗄️ Base de Datos (PostgreSQL)"]
+    end
+
+    CLOUD["☁️ Almacenamiento de Archivos (Cloudinary)"]
+
+    R -->|"Configura"| PANEL
+    D -->|"Visualiza"| PUBLICO
+
+    PANEL -->|"consume"| API
+    PUBLICO -->|"consume"| API
+
+    API -->|"consulta"| DB
+    API -->|"referencia"| CLOUD
+
+    classDef actor fill:#D6EAF8,stroke:#2E86C1,stroke-width:2px,color:#000;
+    classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+    classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+    classDef external fill:#EBEDEF,stroke:#5D6D7E,stroke-width:2px,color:#000;
+
+    class R,D actor;
+    class WEB,PANEL,PUBLICO,API container;
+    class DB database;
+    class CLOUD external;
+```
+---
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Actores
+%% ==========================================================
+
+R["👤 Remitente"]
+D["👤 Destinatario"]
+
+%% ==========================================================
+%% Sistema
+%% ==========================================================
+
+subgraph SYS["Sistema de Regalos Digitales"]
+
+direction TB
+
+WEB["Aplicación Web<br/><br/><b>Angular</b><hr/>• Panel del Remitente<br/>• Acceso Público del Destinatario"]
+
+API["API REST<br/><br/><b>NestJS</b><hr/>• Gestión de experiencias, contenidos, archivos, mensajes, desafíos, retos<br/>• Generación de enlaces y códigos QR<br/>• Notificaciones<br/>• Control de estados"]
+
+DB[("Base de Datos<br/><br/><b>PostgreSQL</b><hr/>• Experiencias, participantes, contenidos<br/>• Archivos (metadatos), mensajes, desafíos, retos, estados")]
+
+WEB -->|Consume API REST| API
+API -->|Persiste información| DB
+
+end
+
+%% ==========================================================
+%% Sistemas externos
+%% ==========================================================
+
+CLOUD["Sistema Externo<br/><br/><b>Cloudinary</b><hr/>• Imágenes, videos, documentos PDF, audio"]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+R -->|Configura experiencias| WEB
+D -->|Visualiza experiencias| WEB
+
+API -->|Gestiona archivos| CLOUD
+
+%% ==========================================================
+%% Estilos
+%% ==========================================================
+
+classDef actor fill:#D6EAF8,stroke:#2E86C1,stroke-width:2px,color:#000;
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+classDef external fill:#EBEDEF,stroke:#5D6D7E,stroke-width:2px,color:#000;
+
+class R,D actor;
+class WEB,API container;
+class DB database;
+class CLOUD external;
+```
+---
+
 
 ### Observaciones
 
@@ -697,7 +927,7 @@ La experiencia representa el elemento principal del dominio y actúa como punto 
 #### Es utilizado por
 
 - Acceso Público
-- Notificaciones
+- Notificaciones (consume eventos)
 
 ---
 
@@ -709,6 +939,7 @@ Produce:
 - Experiencia actualizada.
 - Experiencia publicada.
 - Experiencia desactivada.
+- Experiencia completada (por el destinatario)
 - Estado actualizado.
 
 Consume:
@@ -962,7 +1193,7 @@ La generación de miniaturas y transformaciones de imágenes será delegada al p
 
 #### Objetivo
 
-Administrar los mensajes asociados a los contenidos de una experiencia.
+Administrar los mensajes asociados a los contenidos.
 
 ---
 
@@ -1172,7 +1403,7 @@ Cuando el destinatario acepte un reto, el componente registrará la aceptación,
 
 #### Es utilizado por
 - Acceso Público
-- Notificaciones
+- Notificaciones (consume eventos)
 
 #### Eventos
 - Reto creado.
@@ -1206,20 +1437,6 @@ Su responsabilidad finaliza cuando registra la aceptación del destinatario y ge
 
 Coordinar el acceso del destinatario a una experiencia digital, garantizando que el recorrido y la visualización de los contenidos respeten las reglas definidas por el remitente.
 
-
-                 Destinatario
-                       │
-                       ▼
-              Acceso Público
-      ┌──────────┼───────────┐
-      ▼          ▼           ▼
- Experiencias Contenidos Participantes
-      │          │
-      ▼          ▼
- Mensajes     Archivos
-      │          │
-      ▼          ▼
- Desafíos     Retos
 ---
 
 #### Responsabilidad
@@ -1323,9 +1540,7 @@ Administrar las notificaciones generadas por los eventos relevantes del dominio,
 
 #### Responsabilidad
 
-Crear, almacenar, consultar y actualizar las notificaciones generadas por los eventos del dominio, gestionando su estado de entrega y permitiendo al remitente consultar su historial de notificaciones.
-
-Notificaciones: Responsable de procesar los eventos del dominio que requieren informar al remitente, administrando el ciclo de vida de las notificaciones y delegando su entrega al mecanismo de comunicación configurado por la aplicación.
+El componente Notificaciones escucha eventos de dominio generados por otros componentes del sistema. Cuando ocurre un evento relevante, determina si corresponde generar una notificación para el remitente, registra la notificación y la pone a disposición para su visualización desde el Acceso Público.
 
 Experiencias
         │
@@ -1365,8 +1580,17 @@ Reto aceptado ──────────────────┘
 
 #### Depende de
 
-- Retos → produce Reto aceptado.
-- Acceso Público → produce Experiencia completada.
+Retos ───────────────► Notificaciones
+(Evento: Reto aceptado)
+
+Experiencias ────────► Notificaciones
+(Evento: Experiencia completada)
+
+Notificaciones ──────► PostgreSQL
+(Registra notificación)
+
+Acceso Público ──────► PostgreSQL
+(Consulta historial de notificaciones)
 
 ---
 
@@ -1446,15 +1670,1215 @@ La generación de una notificación y su entrega representan procesos independie
 
 ---
 
-### Diagrama
+### Diagramas - Modelo C4 Nivel 3
+### Diagrama — (Componente Experiencias)
 
-(Se incorporará posteriormente utilizando Mermaid.)
+```mermaid
+flowchart LR
 
+%%==================================================
+%% Componente principal
+%%==================================================
+
+EXP["⚙️ Experiencias"]
+
+%%==================================================
+%% Componentes relacionados
+%%==================================================
+
+PART["👥 Participantes"]
+
+CONT["📦 Contenidos"]
+
+NOTI["🔔 Notificaciones"]
+
+PUBLIC["🌐 Acceso Público"]
+
+DB[("🗄️ PostgreSQL")]
+
+%%==================================================
+%% Relaciones
+%%==================================================
+
+PUBLIC -->|Consulta experiencias| EXP
+
+EXP -->|Administra participantes| PART
+
+EXP -->|Administra contenidos| CONT
+
+EXP -->|Solicita envío de notificaciones| NOTI
+
+EXP -->|Persiste información| DB
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class EXP component
+
+class PART,CONT,NOTI,PUBLIC service
+
+class DB database
+```
+---
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Componentes relacionados
+%%==================================================
+
+AP["🌐 Acceso Público"]
+
+PART["👥 Participantes"]
+
+CONT["📦 Contenidos"]
+
+%%==================================================
+%% Componente principal
+%%==================================================
+
+subgraph EXP["⚙️ Componente: Experiencias"]
+
+OBJ["🎯
+Administrar el ciclo de vida
+de una experiencia digital"]
+
+ENT["🗂️ Entidades
+
+• Experiencia
+• Estado"]
+
+CASOS["📋 Casos de uso
+
+• Crear experiencia
+• Editar experiencia
+• Eliminar (lógica)
+• Duplicar experiencia
+• Listar experiencias
+• Obtener experiencia
+• Publicar experiencia
+• Vista previa"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Experiencia creada
+• Experiencia actualizada
+• Experiencia publicada
+• Experiencia desactivada
+• Estado actualizado
+
+Consume:
+• Apertura registrada"]
+
+end
+
+%%==================================================
+%% Relaciones
+%%==================================================
+
+EXP -->|Depende de| PART
+EXP -->|Depende de| CONT
+
+AP -->|Utiliza| EXP
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef internal fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+classDef external fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+
+class EXP component
+
+class OBJ,ENT,CASOS,EVENTOS internal
+
+class AP,PART,CONT external
+```
+---
+### Diagrama —  (Componente Participantes)
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Componentes consumidores
+%%==================================================
+
+EXP["⚙️ Experiencias"]
+
+PUBLIC["🌐 Acceso Público"]
+
+%%==================================================
+%% Componente principal
+%%==================================================
+
+PART["👥 Participantes"]
+
+%%==================================================
+%% Dependencias
+%%==================================================
+
+DB[("🗄️ PostgreSQL")]
+
+%%==================================================
+%% Relaciones
+%%==================================================
+
+EXP -->|Administra participantes| PART
+
+PUBLIC -->|Consulta participantes| PART
+
+PART -->|Depende de la experiencia| EXP
+
+PART -->|Persiste información| DB
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class PART component
+class EXP,PUBLIC service
+class DB database
+```
+---
+```mermaid
+flowchart TB
+
+subgraph PART["👥 Componente: Participantes"]
+
+OBJ["🎯 Objetivo
+
+Administrar la información
+del remitente y destinatario"]
+
+ENT["🗂️ Entidades
+
+• Participante
+• Rol"]
+
+CASOS["📋 Casos de uso
+
+• Registrar remitente
+• Registrar destinatario
+• Editar participante
+• Obtener participante
+• Consultar participantes"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Participante registrado
+• Participante actualizado
+
+Consume:
+• Experiencia creada
+• Experiencia actualizada"]
+
+DEP["🔗 Dependencias
+
+• Experiencias
+• Acceso Público"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class PART component
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
 ---
 
+### Diagrama —  (Componente Contenidos)
+
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Componentes
+%% ==========================================================
+
+CON["Contenidos"]
+
+MSG["Mensajes"]
+
+RET["Retos"]
+
+ARC["Archivos"]
+
+DB[("Base de Datos<br/><br/><b>PostgreSQL</b>")]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+CON -->|Gestiona mensajes| MSG
+CON -->|Gestiona retos| RET
+CON -->|Gestiona archivos| ARC
+
+CON -->|Persiste información| DB
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef primary fill:#82E0AA,stroke:#1E8449,stroke-width:3px,color:#000;
+
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+
+class CON primary;
+class MSG,RET,ARC container;
+class DB database;
+```
+---
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Componentes consumidores
+%%==================================================
+
+EXP["⚙️ Experiencias"]
+
+PUBLIC["🌐 Acceso Público"]
+
+%%==================================================
+%% Componente principal
+%%==================================================
+
+CONT["📦 Contenidos"]
+
+%%==================================================
+%% Dependencias
+%%==================================================
+
+MSG["💌 Mensajes"]
+
+FILE["📁 Archivos"]
+
+DES["🏆 Desafíos"]
+
+DB[("🗄️ PostgreSQL")]
+
+%%==================================================
+%% Relaciones
+%%==================================================
+
+EXP -->|Administra contenidos| CONT
+
+PUBLIC -->|Consulta contenidos| CONT
+
+CONT -->|Gestiona mensajes| MSG
+
+CONT -->|Gestiona archivos| FILE
+
+CONT -->|Gestiona desafíos| DES
+
+CONT -->|Persiste información| DB
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class CONT component
+class EXP,PUBLIC,MSG,FILE,DES service
+class DB database
+```
+---
+```mermaid
+flowchart TB
+
+subgraph CONT["📦 Componente: Contenidos"]
+
+OBJ["🎯 Objetivo
+
+Administrar los contenidos
+que conforman una experiencia digital"]
+
+ENT["🗂️ Entidades
+
+• Contenido
+• TipoContenido"]
+
+CASOS["📋 Casos de uso
+
+• Crear contenido
+• Editar contenido
+• Eliminar contenido
+• Reordenar contenido
+• Obtener contenido
+• Listar contenidos"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Contenido creado
+• Contenido actualizado
+• Contenido eliminado
+• Orden actualizado
+
+Consume:
+• Experiencia creada
+• Experiencia actualizada"]
+
+DEP["🔗 Dependencias
+
+• Experiencias
+• Mensajes
+• Archivos
+• Desafíos"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class CONT component
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
+### Diagrama —  (Componente Mensajes)
+
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Componentes
+%% ==========================================================
+
+MSG["Mensajes"]
+
+DB[("Base de Datos<br/><br/><b>PostgreSQL</b>")]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+MSG -->|Persiste información| DB
+
+%% ==========================================================
+%% Estilos
+%% ==========================================================
+
+classDef primary fill:#82E0AA,stroke:#1E8449,stroke-width:3px,color:#000;
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+
+class MSG primary;
+class DB database;
+```
+--- 
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Sistema
+%%==================================================
+
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+CONT["📦 Contenidos"]
+
+PUBLIC["🌐 Acceso Público"]
+
+MSG["💌 Mensajes"]
+
+DB[("🗄️ PostgreSQL")]
+
+CONT -->|Gestiona mensajes| MSG
+
+PUBLIC -->|Consulta mensajes| MSG
+
+MSG -->|Persiste información| DB
+
+end
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class MSG component
+class CONT,PUBLIC service
+class DB database
+```
+---
+```mermaid
+flowchart TB
+
+subgraph MSG["💌 Componente: Mensajes"]
+
+OBJ["🎯 Objetivo
+
+Administrar los mensajes
+personalizados de una
+experiencia digital"]
+
+ENT["🗂️ Entidades
+
+• Mensaje"]
+
+CASOS["📋 Casos de uso
+
+• Crear mensaje
+• Editar mensaje
+• Eliminar mensaje
+• Obtener mensaje
+• Consultar mensaje"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Mensaje creado
+• Mensaje actualizado
+• Mensaje eliminado
+
+Consume:
+• Contenido creado
+• Contenido actualizado"]
+
+DEP["🔗 Dependencias
+
+⚙️ Contenidos"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class MSG component
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
+### Diagrama — (Componente Retos)
+
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Componentes
+%% ==========================================================
+
+RET["Retos"]
+
+PRE["Preguntas"]
+
+DB[("Base de Datos<br/><br/><b>PostgreSQL</b>")]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+RET -->|Gestiona preguntas| PRE
+
+RET -->|Persiste información| DB
+
+%% ==========================================================
+%% Estilos
+%% ==========================================================
+
+classDef primary fill:#82E0AA,stroke:#1E8449,stroke-width:3px,color:#000;
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+
+class RET primary;
+class PRE container;
+class DB database;
+```
+---
+```mermaid
+flowchart LR
+
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+DES["🏆 Desafíos"]
+
+PUBLIC["🌐 Acceso Público"]
+
+RET["🎯 Retos"]
+
+NOTI["🔔 Notificaciones"]
+
+DB[("🗄️ PostgreSQL")]
+
+DES -->|Administra retos| RET
+
+PUBLIC -->|Responde retos| RET
+
+RET -->|Publica evento<br/>Reto aceptado| NOTI
+
+RET -->|Persiste información| DB
+
+end
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class RET component
+class DES,PUBLIC,NOTI service
+class DB database
+```
+---
+```mermaid
+flowchart TB
+
+subgraph RET["🎯 Componente: Retos"]
+
+OBJ["🎯 Objetivo
+
+Administrar los retos
+que conforman un desafío
+y registrar su resolución"]
+
+ENT["🗂️ Entidades
+
+• Reto
+• Respuesta"]
+
+CASOS["📋 Casos de uso
+
+• Crear reto
+• Editar reto
+• Eliminar reto
+• Obtener reto
+• Validar respuesta
+• Registrar respuesta
+• Consultar resultado"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Reto creado
+• Reto actualizado
+• Reto eliminado
+• Reto respondido
+
+Consume:
+• Desafío creado
+• Desafío actualizado"]
+
+DEP["🔗 Dependencias
+
+⚙️ Desafíos
+
+⚙️ Acceso Público"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class RET component
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
+
+### Diagrama — (Componente Desafios)
+
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Sistema
+%%==================================================
+
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+CONT["📦 Contenidos"]
+
+PUBLIC["🌐 Acceso Público"]
+
+DES["🏆 Desafíos"]
+
+RET["🎯 Retos"]
+
+DB[("🗄️ PostgreSQL")]
+
+CONT -->|Gestiona desafíos| DES
+
+PUBLIC -->|Consulta desafíos| DES
+
+DES -->|Administra retos| RET
+
+DES -->|Persiste información| DB
+
+end
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class DES component
+class CONT,PUBLIC,RET service
+class DB database
+```
+--- 
+```mermaid
+flowchart TB
+
+subgraph DES["🏆 Componente: Desafíos"]
+
+OBJ["🎯 Objetivo
+
+Administrar los desafíos
+asociados a una
+experiencia digital"]
+
+ENT["🗂️ Entidades
+
+• Desafío"]
+
+CASOS["📋 Casos de uso
+
+• Crear desafío
+• Editar desafío
+• Eliminar desafío
+• Obtener desafío
+• Consultar desafío"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Desafío creado
+• Desafío actualizado
+• Desafío eliminado
+
+Consume:
+• Contenido creado
+• Contenido actualizado"]
+
+DEP["🔗 Dependencias
+
+⚙️ Contenidos
+
+⚙️ Retos"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class DES component
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
+### Diagrama — (Componente Acceso Público)
+
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Sistema
+%%==================================================
+
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+EXP["⚙️ Experiencias"]
+
+PART["👥 Participantes"]
+
+CONT["📦 Contenidos"]
+
+FILE["📁 Archivos"]
+
+MSG["💌 Mensajes"]
+
+DES["🏆 Desafíos"]
+
+RET["🎯 Retos"]
+
+PUBLIC["🌐 Acceso Público"]
+
+NOTI["🔔 Notificaciones"]
+
+DB[("🗄️ PostgreSQL")]
+
+%% Relaciones
+
+PUBLIC -->|Consulta experiencia| EXP
+
+PUBLIC -->|Obtiene participantes| PART
+
+PUBLIC -->|Obtiene contenidos| CONT
+
+PUBLIC -->|Visualiza archivos| FILE
+
+PUBLIC -->|Visualiza mensajes| MSG
+
+PUBLIC -->|Ejecuta desafíos| DES
+
+PUBLIC -->|Responde retos| RET
+
+PUBLIC -->|Publica evento<br/>Experiencia completada| NOTI
+
+PUBLIC -->|Registra acceso| DB
+
+end
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class PUBLIC component
+
+class EXP,PART,CONT,FILE,MSG,DES,RET,NOTI service
+
+class DB database
+```
+--- 
+```mermaid
+flowchart TB
+
+subgraph PUBLIC["🌐 Componente: Acceso Público"]
+
+OBJ["🎯 Objetivo
+
+Proporcionar al destinatario
+una experiencia digital segura,
+interactiva y controlada"]
+
+ENT["🗂️ Entidades
+
+• Sesión Pública
+• Acceso
+• Estado de Visualización"]
+
+CASOS["📋 Casos de uso
+
+• Acceder mediante enlace
+• Validar acceso
+• Visualizar experiencia
+• Navegar contenidos
+• Ejecutar desafíos
+• Resolver retos
+• Registrar apertura
+• Registrar interacción"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Experiencia abierta
+• Contenido visualizado
+• Desafío iniciado
+• Reto respondido
+
+Consume:
+• Experiencia publicada"]
+
+DEP["🔗 Dependencias
+
+⚙️ Experiencias
+
+⚙️ Participantes
+
+⚙️ Contenidos
+
+⚙️ Archivos
+
+⚙️ Mensajes
+
+⚙️ Desafíos
+
+⚙️ Retos"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class PUBLIC component
+
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
+### Diagrama — (Componente Archivos)
+
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Componentes
+%% ==========================================================
+
+ARC["Archivos"]
+
+DB[("Base de Datos<br/><br/><b>PostgreSQL</b>")]
+
+CLOUD["Sistema Externo<br/><br/><b>Cloudinary</b>"]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+ARC -->|Persiste metadatos| DB
+
+ARC -->|Almacena archivos| CLOUD
+
+%% ==========================================================
+%% Estilos
+%% ==========================================================
+
+classDef primary fill:#82E0AA,stroke:#1E8449,stroke-width:3px,color:#000;
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef database fill:#FCF3CF,stroke:#B7950B,stroke-width:2px,color:#000;
+classDef external fill:#EBEDEF,stroke:#5D6D7E,stroke-width:2px,color:#000;
+
+class ARC primary;
+class DB database;
+class CLOUD external;
+```
+--- 
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Sistema
+%%==================================================
+
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+CONT["📦 Contenidos"]
+
+PUBLIC["🌐 Acceso Público"]
+
+FILE["📁 Archivos"]
+
+DB[("🗄️ PostgreSQL")]
+
+CONT -->|Gestiona archivos| FILE
+
+PUBLIC -->|Consulta archivos| FILE
+
+FILE -->|Persiste metadatos| DB
+
+end
+
+%%==================================================
+%% Servicio Externo
+%%==================================================
+
+CLOUD["☁️ Cloudinary"]
+
+FILE -->|Almacena archivos físicos| CLOUD
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+classDef external fill:#F4ECF7,stroke:#8E44AD,stroke-width:2px,color:#000,stroke-dasharray:6 4;
+
+class FILE component
+
+class CONT,PUBLIC service
+
+class DB database
+
+class CLOUD external
+```
+---
+```mermaid
+flowchart TB
+
+subgraph FILE["📁 Componente: Archivos"]
+
+OBJ["🎯 Objetivo
+
+Administrar los archivos
+digitales asociados a
+los contenidos"]
+
+ENT["🗂️ Entidades
+
+• Archivo"]
+
+CASOS["📋 Casos de uso
+
+• Subir archivo
+• Obtener archivo
+• Eliminar archivo
+• Validar archivo
+• Generar miniatura
+• Consultar archivo"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Archivo cargado
+• Archivo eliminado
+
+Consume:
+• Contenido creado
+• Contenido actualizado"]
+
+DEP["🔗 Dependencias
+
+• Contenidos
+• Cloudinary"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class FILE component
+
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
+### Diagrama — (Componente Notificaciones)
+
+```mermaid
+flowchart TB
+
+%% ==========================================================
+%% Componentes
+%% ==========================================================
+
+NOT["Notificaciones"]
+
+RET["Retos"]
+
+ACC["Acceso Público"]
+
+EXP["Experiencias"]
+
+EXT["Servicios de entrega"]
+
+%% ==========================================================
+%% Relaciones
+%% ==========================================================
+
+RET -->|Evento: Reto aceptado| NOT
+ACC -->|Evento: Experiencia completada| NOT
+
+NOT -->|Consulta historial de la experiencia| EXP
+
+NOT -->|Delega la entrega| EXT
+
+%% ==========================================================
+%% Estilos
+%% ==========================================================
+
+classDef primary fill:#82E0AA,stroke:#1E8449,stroke-width:3px,color:#000;
+classDef container fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+classDef external fill:#EBEDEF,stroke:#5D6D7E,stroke-width:2px,color:#000;
+
+class NOT primary;
+class RET,ACC,EXP container;
+class EXT external;
+```
+---
+```mermaid
+flowchart LR
+
+%%==================================================
+%% Sistema
+%%==================================================
+
+subgraph SYS["Sistema de Experiencias Digitales"]
+
+EXP["⚙️ Experiencias"]
+
+RET["🎯 Retos"]
+
+PUBLIC["🌐 Acceso Público"]
+
+NOTI["🔔 Notificaciones"]
+
+DB[("🗄️ PostgreSQL")]
+
+%% Relaciones
+
+EXP -->|Solicita envío de notificaciones| NOTI
+
+RET -->|Publica evento<br/>Reto aceptado| NOTI
+
+PUBLIC -->|Publica evento<br/>Experiencia completada| NOTI
+
+NOTI -->|Registra historial| DB
+
+end
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#B7F0C1,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef service fill:#DDEEFF,stroke:#3498DB,stroke-width:2px,color:#000;
+
+classDef database fill:#FFF2CC,stroke:#C49A00,stroke-width:2px,color:#000;
+
+class NOTI component
+
+class EXP,RET,PUBLIC service
+
+class DB database
+```
+---
+```mermaid
+flowchart TB
+
+subgraph NOTI["🔔 Componente: Notificaciones"]
+
+OBJ["🎯 Objetivo
+
+Gestionar el envío de
+notificaciones generadas
+por la plataforma"]
+
+ENT["🗂️ Entidades
+
+• Notificación
+• Historial de Notificación"]
+
+CASOS["📋 Casos de uso
+
+• Enviar notificación
+• Reintentar envío
+• Consultar historial
+• Registrar resultado
+• Obtener estado"]
+
+EVENTOS["📢 Eventos
+
+Produce:
+• Notificación enviada
+• Notificación fallida
+
+Consume:
+• Experiencia publicada
+• Reto aceptado
+• Experiencia completada"]
+
+DEP["🔗 Dependencias
+
+⚙️ Experiencias
+
+⚙️ Retos
+
+⚙️ Acceso Público"]
+
+OBJ --> ENT
+ENT --> CASOS
+CASOS --> EVENTOS
+EVENTOS --> DEP
+
+end
+
+%%==================================================
+%% Estilos
+%%==================================================
+
+classDef component fill:#D5F5E3,stroke:#239B56,stroke-width:2px,color:#000;
+
+classDef section fill:#EBF5FB,stroke:#3498DB,stroke-width:1.5px,color:#000;
+
+class NOTI component
+
+class OBJ,ENT,CASOS,EVENTOS,DEP section
+```
+---
 ### Observaciones
 
-Pendiente.
+Orquestadores
+
+- Experiencias
+- Contenidos
+
+Intermedios
+
+- Retos
+- Preguntas
+
+Especializados (Hoja)
+
+- Mensajes
+- Archivos
+- Respuestas
+- Publicación
+- Estadísticas
 
 ## Nivel 4 - Código
 
