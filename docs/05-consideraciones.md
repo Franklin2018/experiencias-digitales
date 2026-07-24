@@ -111,6 +111,9 @@ Todo Contenido podrá estar compuesto por una colección de Archivos.
 
 La cantidad de archivos dependerá del tipo y de la configuración del contenido.
 
+## RN-16
+Un Content representa una unidad de contenido dentro de una experiencia. Debe contener al menos un regalo digital (Message o uno o varios File) y puede incorporar mecanismos de desbloqueo mediante un Task, un Challenge o ambos simultáneamente.
+
 # Riesgos
 
 ## RG-01

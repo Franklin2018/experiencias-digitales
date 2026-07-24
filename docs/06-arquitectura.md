@@ -1099,6 +1099,7 @@ Produce:
 - Cada contenido podrá tener un mensaje asociado (opcional).
 - Cada contenido podrá contener cero o más archivos.
 - Cada contenido podrá tener cero o un desafío.
+- Cada contenido podrá tener cero o un reto.
 - El orden de visualización será configurable por el remitente.
 ---
 
