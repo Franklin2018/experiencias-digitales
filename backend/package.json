@@ -18,10 +18,13 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "typeorm": "typeorm-ts-node-commonjs",
-    "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/core/config/database.config.ts",
-    "migration:run": "typeorm-ts-node-commonjs migration:run -d src/core/config/database.config.ts",
-    "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/core/config/database.config.ts"
+    "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js",
+    "migration:generate": "npm run typeorm -- migration:generate -d src/core/config/data-source.ts",
+    "migration:run": "npm run typeorm -- migration:run -d src/core/config/data-source.ts",
+    "migration:revert": "npm run typeorm -- migration:revert -d src/core/config/data-source.ts",
+    "migration:create": "npm run typeorm -- migration:create",
+    "schema:sync": "npm run typeorm -- schema:sync -d src/core/config/data-source.ts",
+    "schema:drop": "npm run typeorm -- schema:drop -d src/core/config/data-source.ts"
   },
   "dependencies": {
     "@nestjs/common": "^10.3.0",
@@ -42,7 +45,8 @@
     "cloudinary": "^1.41.1",
     "streamifier": "^0.1.1",
     "helmet": "^7.1.0",
-    "compression": "^1.7.4"
+    "compression": "^1.7.4",
+    "dotenv": "^16.3.1"
   },
   "devDependencies": {
     "@nestjs/cli": "^10.3.0",
