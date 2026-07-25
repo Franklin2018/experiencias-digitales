@@ -1,0 +1,40 @@
+{
+  "compilerOptions": {
+    "module": "commonjs",
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2021",
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": "./src", 
+    "baseUrl": "./",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strictNullChecks": false,
+    "noImplicitAny": false,
+    "strictBindCallApply": false,
+    "forceConsistentCasingInFileNames": false,
+    "noFallthroughCasesInSwitch": false,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "paths": {
+      "@core/*": ["src/core/*"],
+      "@shared/*": ["src/shared/*"],
+      "@experiences/*": ["src/experiences/*"],
+      "@contents/*": ["src/contents/*"],
+      "@files/*": ["src/files/*"],
+      "@messages/*": ["src/messages/*"],
+      "@challenges/*": ["src/challenges/*"],
+      "@tasks/*": ["src/tasks/*"],
+      "@notifications/*": ["src/notifications/*"],
+      "@public-access/*": ["src/public-access/*"],
+      "@senders/*": ["src/senders/*"],
+      "@recipients/*": ["src/recipients/*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist"]
+}
