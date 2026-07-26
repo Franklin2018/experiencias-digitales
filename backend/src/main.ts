@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe, VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -26,8 +27,9 @@ async function bootstrap() {
     defaultVersion: '1',
   });
 
-  // Prefijo global
-  app.setGlobalPrefix(configService.get('API_PREFIX') || 'api');
+  // Prefijo global (sin slash inicial para evitar conflictos)
+  const apiPrefix = configService.get('API_PREFIX') || 'api';
+  app.setGlobalPrefix(apiPrefix);
 
   // Validación global
   app.useGlobalPipes(
@@ -50,10 +52,12 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  SwaggerModule.setup('docs', app, document, {
+  // Montar Swagger en /api/docs para que respete el prefijo global
+  SwaggerModule.setup(apiPrefix + '/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
     },
+    customSiteTitle: 'Experiencias Digitales API Docs',
   });
 
   const port = configService.get<number>('PORT') || 3000;
