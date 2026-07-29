@@ -7,40 +7,20 @@ import { RouterLink } from '@angular/router';
   imports: [RouterLink],
   template: `
     <div class="not-found">
-      <h1>404</h1>
-      <p>Página no encontrada</p>
-      <a routerLink="/">Volver al inicio</a>
+      <div class="not-found-content">
+        <h1>404</h1>
+        <p>Página no encontrada</p>
+        <a routerLink="/" class="btn btn-primary">Volver al inicio</a>
+      </div>
     </div>
   `,
   styles: [`
-    .not-found {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      text-align: center;
-      padding: 2rem;
-    }
-    h1 {
-      font-size: 6rem;
-      font-weight: 700;
-      color: var(--color-primary);
-      margin-bottom: 0.5rem;
-    }
-    p {
-      font-size: 1.25rem;
-      color: var(--color-text-muted);
-      margin-bottom: 2rem;
-    }
-    a {
-      color: var(--color-primary);
-      text-decoration: none;
-      font-weight: 500;
-    }
-    a:hover {
-      text-decoration: underline;
-    }
+    .not-found { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--color-background); }
+    .not-found-content { text-align: center; }
+    .not-found-content h1 { font-size: 6rem; font-weight: 800; color: var(--color-primary); margin-bottom: 0.5rem; }
+    .not-found-content p { font-size: 1.25rem; color: var(--color-text-muted); margin-bottom: 2rem; }
+    .btn { padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; border: none; text-decoration: none; display: inline-block; }
+    .btn-primary { background: var(--color-primary); color: white; }
   `]
 })
 export class NotFoundComponent {}

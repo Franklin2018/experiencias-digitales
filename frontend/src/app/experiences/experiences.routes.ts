@@ -10,7 +10,7 @@ export const experiencesRoutes: Routes = [
     loadComponent: () => import('./pages/experience-form/experience-form.component').then(m => m.ExperienceFormComponent)
   },
   {
-    path: ':id/edit',
+    path: ':id',
     loadComponent: () => import('./pages/experience-form/experience-form.component').then(m => m.ExperienceFormComponent)
   }
 ];

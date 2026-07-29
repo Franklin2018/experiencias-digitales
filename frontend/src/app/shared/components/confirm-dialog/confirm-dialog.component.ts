@@ -9,7 +9,14 @@ import { NgIf } from '@angular/common';
     <div class="dialog-overlay" *ngIf="visible">
       <div class="dialog">
         <h3>{{ title }}</h3>
-        <p>{{ message }}</p>
+        <p class="message">
+            {{ message }}
+        </p>          
+        <p
+          class="description"
+          *ngIf="description">
+          {{ description }}
+        </p>
         <div class="dialog-actions">
           <button class="btn-secondary" (click)="onCancel()">{{ cancelText }}</button>
           <button class="btn-primary" (click)="onConfirm()">{{ confirmText }}</button>
@@ -39,10 +46,17 @@ import { NgIf } from '@angular/common';
       margin: 0 0 0.5rem;
       font-size: 1.125rem;
     }
-    p {
+    .message {
+      margin: 0 0 .5rem;
+      color: var(--color-text-muted);
+      font-size: .875rem;
+    }
+
+    .description {
       margin: 0 0 1.5rem;
       color: var(--color-text-muted);
-      font-size: 0.875rem;
+      font-size: .8rem;
+      line-height: 1.4;
     }
     .dialog-actions {
       display: flex;
@@ -75,6 +89,7 @@ export class ConfirmDialogComponent {
   @Input() cancelText = 'Cancelar';
   @Output() confirm = new EventEmitter<void>();
   @Output() cancel = new EventEmitter<void>();
+  @Input() description = '';
 
   onConfirm() {
     this.confirm.emit();

@@ -1,18 +1,33 @@
 import { Routes } from '@angular/router';
 
 export const routes: Routes = [
+  // Home público
   {
     path: '',
     loadComponent: () => import('./public-access/pages/home/home.component').then(m => m.HomeComponent)
   },
+
+  // Panel de administración (con layout)
   {
     path: 'panel',
-    loadChildren: () => import('./experiences/experiences.routes').then(m => m.experiencesRoutes)
+    loadComponent: () => import('./core/layouts/panel-layout/panel-layout.component').then(m => m.PanelLayoutComponent),
+    children: [
+      { path: '', redirectTo: 'experiences', pathMatch: 'full' },
+      { path: 'experiences', loadComponent: () => import('./experiences/pages/experience-list/experience-list.component').then(m => m.ExperienceListComponent) },
+      { path: 'experiences/new', loadComponent: () => import('./experiences/pages/experience-form/experience-form.component').then(m => m.ExperienceFormComponent) },
+      { path: 'experiences/:id', loadComponent: () => import('./experiences/pages/experience-form/experience-form.component').then(m => m.ExperienceFormComponent) },
+      { path: 'sender', loadComponent: () => import('./senders/pages/sender-config/sender-config.component').then(m => m.SenderConfigComponent) },
+      { path: 'recipient', loadComponent: () => import('./recipients/pages/recipient-config/recipient-config.component').then(m => m.RecipientConfigComponent) },
+    ]
   },
+
+  // Experiencia pública por slug (DEBE ir al final para no capturar otras rutas)
   {
-    path: ':slug',
+    path: 'x/:slug',
     loadComponent: () => import('./public-access/pages/experience-public/experience-public.component').then(m => m.ExperiencePublicComponent)
   },
+
+  // 404
   {
     path: '**',
     loadComponent: () => import('./shared/components/not-found/not-found.component').then(m => m.NotFoundComponent)
