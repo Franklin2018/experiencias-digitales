@@ -19,14 +19,14 @@ export class ExperienceRecipient {
   @JoinColumn({ name: 'experience_id' })
   experience: Experience;
 
-  @Column({ type: 'uuid' })
+  @Column({name: 'experience_id', type: 'uuid',})
   experienceId: string;
 
   @ManyToOne(() => Recipient, (recipient) => recipient.experienceRecipients)
   @JoinColumn({ name: 'recipient_id' })
   recipient: Recipient;
 
-  @Column({ type: 'uuid' })
+  @Column({name: 'recipient_id',type: 'uuid',})
   recipientId: string;
 
   @CreateDateColumn({ type: 'timestamp' })

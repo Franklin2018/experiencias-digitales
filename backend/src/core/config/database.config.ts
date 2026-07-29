@@ -1,7 +1,20 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { TypeOrmOptionsFactory, TypeOrmModuleOptions } from '@nestjs/typeorm';
-import { join } from 'path';
+
+// Importar todas las entidades explícitamente para evitar problemas de path en Windows
+import { Sender } from '../../senders/domain/entities/sender.entity';
+import { Recipient } from '../../recipients/domain/entities/recipient.entity';
+import { Experience } from '../../experiences/domain/entities/experience.entity';
+import { ExperienceRecipient } from '../../experiences/domain/entities/experience-recipient.entity';
+import { Content } from '../../contents/domain/entities/content.entity';
+import { Message } from '../../messages/domain/entities/message.entity';
+import { Challenge } from '../../challenges/domain/entities/challenge.entity';
+import { Question } from '../../challenges/domain/entities/question.entity';
+import { AnswerOption } from '../../challenges/domain/entities/answer-option.entity';
+import { File } from '../../files/domain/entities/file.entity';
+import { Task } from '../../tasks/domain/entities/task.entity';
+import { Notification } from '../../notifications/domain/entities/notification.entity';
 
 @Injectable()
 export class DatabaseConfig implements TypeOrmOptionsFactory {
@@ -15,10 +28,23 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
       username: this.configService.get<string>('DB_USERNAME'),
       password: this.configService.get<string>('DB_PASSWORD'),
       database: this.configService.get<string>('DB_DATABASE'),
-      entities: [join(__dirname, '..', '**', '*.entity{.ts,.js}')],
+      entities: [
+        Sender,
+        Recipient,
+        Experience,
+        ExperienceRecipient,
+        Content,
+        Message,
+        Challenge,
+        Question,
+        AnswerOption,
+        File,
+        Task,
+        Notification,
+      ],
       synchronize: this.configService.get<boolean>('DB_SYNCHRONIZE') || false,
       logging: this.configService.get<boolean>('DB_LOGGING') || false,
-      migrations: [join(__dirname, '..', 'core', 'config', 'migrations', '*{.ts,.js}')],
+      migrations: [__dirname + '/migrations/*{.ts,.js}'],
       migrationsRun: false,
     };
   }

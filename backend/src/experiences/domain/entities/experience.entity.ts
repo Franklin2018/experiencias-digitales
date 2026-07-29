@@ -36,7 +36,7 @@ export class Experience {
   description: string;
 
   @Column({ type: 'date', nullable: true })
-  eventDate: Date | null;
+  eventDate: string  | null;
 
   @Column({
     type: 'enum',
@@ -49,7 +49,7 @@ export class Experience {
   @JoinColumn({ name: 'sender_id' })
   sender: Sender;
 
-  @Column({ type: 'uuid' })
+  @Column({name: 'sender_id', type: 'uuid', })
   senderId: string;
 
   @OneToMany(() => ExperienceRecipient, (er) => er.experience)

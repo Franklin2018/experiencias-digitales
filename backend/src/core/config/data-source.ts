@@ -1,6 +1,19 @@
 import { DataSource } from 'typeorm';
-import { join } from 'path';
 import * as dotenv from 'dotenv';
+
+// Importar todas las entidades explícitamente
+import { Sender } from '../../senders/domain/entities/sender.entity';
+import { Recipient } from '../../recipients/domain/entities/recipient.entity';
+import { Experience } from '../../experiences/domain/entities/experience.entity';
+import { ExperienceRecipient } from '../../experiences/domain/entities/experience-recipient.entity';
+import { Content } from '../../contents/domain/entities/content.entity';
+import { Message } from '../../messages/domain/entities/message.entity';
+import { Challenge } from '../../challenges/domain/entities/challenge.entity';
+import { Question } from '../../challenges/domain/entities/question.entity';
+import { AnswerOption } from '../../challenges/domain/entities/answer-option.entity';
+import { File } from '../../files/domain/entities/file.entity';
+import { Task } from '../../tasks/domain/entities/task.entity';
+import { Notification } from '../../notifications/domain/entities/notification.entity';
 
 // Cargar variables de entorno
 dotenv.config({ path: `.env.${process.env.NODE_ENV || 'development'}` });
@@ -12,8 +25,21 @@ export const AppDataSource = new DataSource({
   username: process.env.DB_USERNAME || 'root',
   password: process.env.DB_PASSWORD || 'root',
   database: process.env.DB_DATABASE || 'experiencias_digitales',
-  entities: [join(__dirname, '..', '..', '**', '*.entity{.ts,.js}')],
-  migrations: [join(__dirname, 'migrations', '*{.ts,.js}')],
+  entities: [
+    Sender,
+    Recipient,
+    Experience,
+    ExperienceRecipient,
+    Content,
+    Message,
+    Challenge,
+    Question,
+    AnswerOption,
+    File,
+    Task,
+    Notification,
+  ],
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',
+  migrations: [__dirname + '/migrations/*{.ts,.js}'],
 });
