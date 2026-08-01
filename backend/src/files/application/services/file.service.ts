@@ -67,6 +67,16 @@ export class FileService {
 
     const uploadResult = await this.cloudinaryService.uploadFile(file);
 
+    /* const fileEntity = this.fileRepository.create({
+      originalName: file.originalname,
+      physicalName: uploadResult.public_id,
+      type: fileType,
+      format: this.getExtension(file.originalname),
+      size: file.size,
+      url: uploadResult.secure_url,
+      order: 0,
+      contentId,
+    }); */
     const fileEntity = this.fileRepository.create({
       originalName: file.originalname,
       physicalName: uploadResult.public_id,
@@ -76,6 +86,7 @@ export class FileService {
       url: uploadResult.secure_url,
       order: 0,
       contentId,
+      content: { id: contentId } as Content,  // ← AGREGAR ESTA LÍNEA
     });
 
     return this.fileRepository.save(fileEntity);

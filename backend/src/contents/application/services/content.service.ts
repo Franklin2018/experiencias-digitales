@@ -41,7 +41,10 @@ export class ContentService {
     return this.contentRepository.find({
       where,
       order: { order: 'ASC' },
-      relations: ['files'],
+      //ANTES
+      //relations: ['files'],
+      // DESPUÉS
+      relations: ['files', 'message', 'challenge', 'task'],
     });
   }
 
