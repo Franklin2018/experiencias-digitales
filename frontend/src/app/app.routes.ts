@@ -16,6 +16,7 @@ export const routes: Routes = [
       { path: 'experiences', loadComponent: () => import('./experiences/pages/experience-list/experience-list.component').then(m => m.ExperienceListComponent) },
       { path: 'experiences/new', loadComponent: () => import('./experiences/pages/experience-form/experience-form.component').then(m => m.ExperienceFormComponent) },
       { path: 'experiences/:id', loadComponent: () => import('./experiences/pages/experience-form/experience-form.component').then(m => m.ExperienceFormComponent) },
+      { path: 'experiences/:id/contents', loadComponent: () => import('./contents/pages/content-manager/content-manager.component').then(m => m.ContentManagerComponent) },
       { path: 'sender', loadComponent: () => import('./senders/pages/sender-config/sender-config.component').then(m => m.SenderConfigComponent) },
       { path: 'recipient', loadComponent: () => import('./recipients/pages/recipient-config/recipient-config.component').then(m => m.RecipientConfigComponent) },
     ]

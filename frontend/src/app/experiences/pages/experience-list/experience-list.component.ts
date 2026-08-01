@@ -27,30 +27,92 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
     </div>
 
     <div class="experiences-grid">
-      <div *ngFor="let exp of experiences()" class="experience-card">
-        <div class="experience-status" [class]="'status-' + exp.status">
-          {{ getStatusLabel(exp.status) }}
-        </div>
-        <h3 class="experience-name">{{ exp.name }}</h3>
-        <p *ngIf="exp.description" class="experience-desc">{{ exp.description }}</p>
-        <div class="experience-meta">
-          <span>👤 {{ exp.sender?.name || 'Sin remitente' }}</span>
-          <span>💌 {{ exp.experienceRecipients?.[0]?.recipient?.name || 'Sin destinatario' }}</span>
-        </div>
-        <div *ngIf="exp.eventDate" class="experience-date">
-          📅 {{ exp.eventDate | date:'dd/MM/yyyy' }}
-        </div>
+     <div *ngFor="let exp of experiences()" class="experience-card">
 
-        <div class="experience-footer">
-         
+  <div class="status-line" [class]="'line-' + exp.status"></div>
 
-        <button
-  *ngIf="exp.status === 'draft'"
-  (click)="confirmPublish(exp.id, exp.name)"
-  class="btn btn-sm btn-success">
-  Publicar
-</button>
+  <div class="card-header">
+
+      <div class="card-title">
+
+          <h3>{{ exp.name }}</h3>
+
+          <p *ngIf="exp.description">
+              {{ exp.description }}
+          </p>
+
+      </div>
+
+      <div class="experience-status"
+           [class]="'status-' + exp.status">
+
+          ● {{ getStatusLabel(exp.status) }}
+
+      </div>
+
+  </div>
+
+  <div class="card-info">
+
+      <div class="info-item">
+
+          <div class="info-label">
+              👤 Remitente
+          </div>
+
+          <div class="info-value">
+              {{ exp.sender?.name || 'Sin remitente' }}
+          </div>
+
+      </div>
+
+      <div class="info-item">
+
+          <div class="info-label">
+              💌 Destinatario
+          </div>
+
+          <div class="info-value">
+              {{ exp.experienceRecipients?.[0]?.recipient?.name || 'Sin destinatario' }}
+          </div>
+
+      </div>
+
+      <div
+          class="info-item"
+          *ngIf="exp.eventDate">
+
+          <div class="info-label">
+
+              📅 Fecha
+
+          </div>
+
+          <div class="info-value">
+
+              {{ exp.eventDate | date:'dd MMM yyyy' }}
+
+          </div>
+
+      </div>
+
+  </div>
+
+          <div class="experience-footer">
+          <button
+            *ngIf="exp.status === 'draft'"
+            (click)="confirmPublish(exp.id, exp.name)"
+            class="btn btn-sm btn-success">
+            Publicar
+          </button>
+
           <div class="action-icons">
+            <a
+              [routerLink]="['/panel/experiences', exp.id, 'contents']"
+              class="icon-btn admin"
+              title="Administrar contenidos">
+              ⚙️
+            </a>
             <a
               [routerLink]="['/x', exp.slug]"
               class="icon-btn"
@@ -62,19 +124,18 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
               class="icon-btn"
               title="Editar">
               ✏
-            </a>
-           
- <button
-      class="icon-btn danger"
-      title="Eliminar"
-      (click)="confirmDelete(exp.id, exp.name)">
-      🗑
-    </button>
-
+            </a> 
+            <button
+              class="icon-btn danger"
+              title="Eliminar"
+              (click)="confirmDelete(exp.id, exp.name)">
+              🗑
+            </button>
           </div>
+
         </div>
-        
-      </div>
+
+</div>
     </div>
     <app-confirm-dialog
       [visible]="showDeleteDialog"
@@ -97,55 +158,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
         (cancel)="cancelPublish()">
     </app-confirm-dialog>
   `,
-  styles: [`
-    .page-header { margin-bottom: 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
-    .page-header h1 { font-size: 1.875rem; font-weight: 700; color: var(--color-text); }
-    .subtitle { color: var(--color-text-muted); width: 100%; }
-    .btn { padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; border: none; font-size: 1rem; text-decoration: none; display: inline-block; }
-    .btn-primary { background: var(--color-primary); color: white; }
-    .btn-success { background: var(--color-success); color: white; }
-    .btn-danger { background: var(--color-error); color: white; }
-    .btn-secondary { background: var(--color-background); color: var(--color-text); border: 1px solid var(--color-border); }
-    .btn-preview { background: #e0e7ff !important; color: #3730a3 !important; }
-    .btn-sm { padding: 0.5rem 1rem; font-size: 0.875rem; }
-    .loading { text-align: center; padding: 3rem; color: var(--color-text-muted); }
-    .alert { padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; }
-    .alert-error { background: #fef2f2; color: var(--color-error); border: 1px solid #fecaca; }
-    .empty-state { text-align: center; padding: 4rem 2rem; background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-    .empty-icon { font-size: 4rem; margin-bottom: 1rem; }
-    .empty-state h3 { font-size: 1.25rem; color: var(--color-text); margin-bottom: 0.5rem; }
-    .empty-state p { color: var(--color-text-muted); margin-bottom: 1.5rem; }
-    .experiences-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
-    
-    .experience-status { position: absolute; top: 1rem; right: 1rem; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; }
-    .status-draft { background: #fef3c7; color: #92400e; }
-    .status-ready { background: #dbeafe; color: #1e40af; }
-    .status-open { background: #d1fae5; color: #065f46; }
-    .status-finished { background: #e5e7eb; color: #374151; }
-    .experience-name { font-size: 1.25rem; font-weight: 700; color: var(--color-text); margin-bottom: 0.5rem; padding-right: 5rem; }
-    .experience-desc { color: var(--color-text-muted); font-size: 0.875rem; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .experience-meta { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 0.5rem; }
-    .experience-date { font-size: 0.875rem; color: var(--color-text-muted); margin-bottom: 1rem; }
-    .experience-actions { display: flex; gap: 0.5rem; }
-
-    .experience-card{ background:white; border-radius:18px; padding:1.8rem; position:relative; overflow:hidden;}
-    .experience-card{transition:transform .25s ease,box-shadow .25s ease;border:1px solid #ececec;}
-    .experience-card:hover{transform:translateY(-5px); box-shadow:0 18px 35px rgba(0,0,0,.12);}
-    .experience-footer{margin-top:20px;padding-top:18px; border-top:1px solid #ececec; display:flex; justify-content:space-between; align-items:center; gap:15px;}
-    .btn-publish{background:#22c55e; color:white; border:none; border-radius:999px; padding:.55rem 1.1rem; font-weight:600; cursor:pointer; transition:.25s;}
-    .btn-publish:hover{transform:translateY(-2px); filter:brightness(1.05);}
-    .action-icons{display:flex; gap:10px;}
-    .icon-btn{ width:40px; height:40px; border-radius:50%; border:none; background:#f5f5f5; display:flex; align-items:center; justify-content:center;
-        cursor:pointer; text-decoration:none; font-size:18px; transition:.25s; color:#444;}
-    .icon-btn:hover{ background:#6366f1; color:white; transform:scale(1.12);}
-    .icon-btn.danger:hover{ background:#ef4444;}
-    @media(max-width:640px){
-      .experience-footer{flex-direction:column; align-items:stretch;}
-      .action-icons{justify-content:center;}
-      .btn-publish{ width:100%;}
-    }
-
-  `]
+   styleUrl: './experience-list.component.css'
 })
 export class ExperienceListComponent implements OnInit {
   private readonly experienceService = inject(ExperienceService);

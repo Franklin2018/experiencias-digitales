@@ -1,0 +1,196 @@
+import { Component, Input, Output, EventEmitter, inject, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { ContentService } from '../../services/content.service';
+import { FileService } from '../../../files/services/file.service';
+import { FileUploadComponent } from '../../../files/components/file-upload/file-upload.component';
+import { FileGalleryComponent } from '../../../files/components/file-gallery/file-gallery.component';
+import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { FileItem } from '../../../files/models/file.model';
+import { Content, ContentType } from '../../models/content.model';
+
+type ContentKind = 'message' | 'files';
+
+@Component({
+  selector: 'app-content-form',
+  standalone: true,
+  imports: [
+    CommonModule,
+    FormsModule,
+    FileUploadComponent,
+    FileGalleryComponent,
+    ConfirmDialogComponent,
+  ],
+  template: `
+    <div class="content-form-card">
+      <div class="form-header">
+        <h3>{{ isEditing ? 'Editar contenido' : 'Nuevo contenido' }}</h3>
+        <button class="btn-close" (click)="onCancel()">✕</button>
+      </div>
+
+      <div class="form-body">
+        <!-- Nombre -->
+        <div class="form-group">
+          <label for="contentName">Nombre del contenido</label>
+          <input
+            id="contentName"
+            type="text"
+            [(ngModel)]="name"
+            placeholder="Ej: Carta de cumpleaños"
+            maxlength="200"
+            class="form-input" />
+        </div>
+
+        <!-- Tipo (solo en creación) -->
+        <div class="form-group" *ngIf="!isEditing">
+          <label>Tipo de contenido</label>
+          <div class="type-selector">
+            <button
+              type="button"
+              class="type-option"
+              [class.active]="kind === 'message'"
+              (click)="selectKind('message')">
+              <span class="type-icon">💬</span>
+              <span class="type-label">Mensaje de texto</span>
+            </button>
+            <button
+              type="button"
+              class="type-option"
+              [class.active]="kind === 'files'"
+              (click)="selectKind('files')">
+              <span class="type-icon">📎</span>
+              <span class="type-label">Archivos</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mensaje -->
+        <div class="form-group" *ngIf="kind === 'message'">
+          <label for="messageText">Mensaje</label>
+          <textarea
+            id="messageText"
+            [(ngModel)]="messageText"
+            placeholder="Escribe aquí tu mensaje personalizado..."
+            rows="6"
+            maxlength="3000"
+            class="form-textarea"></textarea>
+          <div class="char-count">{{ messageText.length }} / 3000</div>
+        </div>
+
+        <!-- Archivos -->
+        <div class="form-group" *ngIf="kind === 'files'">
+          <label>Archivos</label>
+          <app-file-upload
+            [existingFiles]="existingFiles()"
+            [showCounters]="true"
+            (filesQueued)="onFilesQueued($event)">
+          </app-file-upload>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div class="form-error" *ngIf="formError()">{{ formError() }}</div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" (click)="onCancel()">Cancelar</button>
+          <button
+            class="btn btn-primary"
+            [disabled]="saving()"
+            (click)="onSave()">
+            {{ saving() ? 'Guardando...' : 'Guardar contenido' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  `,
+  styleUrls: ['./content-form.component.css']
+})
+export class ContentFormComponent {
+  private readonly contentService = inject(ContentService);
+  private readonly fileService = inject(FileService);
+
+  @Input() experienceId!: string;
+  @Input() editContent?: Content;
+  @Output() saved = new EventEmitter<Content>();
+  @Output() cancelled = new EventEmitter<void>();
+
+  name = '';
+  kind: ContentKind = 'files';
+  messageText = '';
+  saving = signal(false);
+  formError = signal<string | null>(null);
+  existingFiles = signal<FileItem[]>([]);
+
+  get isEditing(): boolean {
+    return !!this.editContent;
+  }
+
+  ngOnInit(): void {
+    if (this.editContent) {
+      this.name = this.editContent.name;
+      this.kind = this.editContent.files && this.editContent.files.length > 0 ? 'files' : 'message';
+      if (this.editContent.message) {
+        this.messageText = this.editContent.message.text;
+      }
+      if (this.editContent.files) {
+        this.existingFiles.set(this.editContent.files);
+      }
+    }
+  }
+
+  selectKind(k: ContentKind): void {
+    this.kind = k;
+    this.formError.set(null);
+  }
+
+  onFilesQueued(files: File[]): void {
+    // Los archivos se acumulan en el servicio; la validación ya ocurrió
+  }
+
+  onCancel(): void {
+    this.fileService.clearQueue();
+    this.cancelled.emit();
+  }
+
+  async onSave(): Promise<void> {
+    this.formError.set(null);
+
+    if (!this.name.trim()) {
+      this.formError.set('El nombre del contenido es obligatorio.');
+      return;
+    }
+
+    if (this.kind === 'message' && !this.messageText.trim()) {
+      this.formError.set('El mensaje no puede estar vacío.');
+      return;
+    }
+
+    this.saving.set(true);
+
+    try {
+      const dto = {
+        name: this.name.trim(),
+        type: ContentType.LETTER,
+        experienceId: this.experienceId,
+        order: this.contentService.contents().length,
+      };
+
+      const content = await this.contentService.createContent(dto);
+
+      if (this.kind === 'message') {
+        // TODO: Crear mensaje asociado cuando el backend de messages esté listo
+        // await this.messageService.create({ text: this.messageText.trim(), contentId: content.id });
+      }
+
+      if (this.kind === 'files') {
+        await this.fileService.uploadQueueFiles(content.id);
+      }
+
+      this.fileService.clearQueue();
+      this.saved.emit(content);
+    } catch (err: any) {
+      this.formError.set(err || 'Error al guardar el contenido.');
+    } finally {
+      this.saving.set(false);
+    }
+  }
+}

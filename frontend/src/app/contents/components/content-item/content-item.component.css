@@ -1,0 +1,137 @@
+.content-item {
+  background: #fff;
+  border: 1px solid #ececec;
+  border-radius: 18px;
+  padding: 1.25rem 1.5rem;
+  transition: all 0.25s ease;
+}
+
+.content-item:hover {
+  border-color: #ddd;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+.content-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.content-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.875rem;
+  flex: 1;
+}
+
+.content-order {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f0f0ff;
+  color: #6366f1;
+  font-weight: 700;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.content-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.content-name {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.content-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.content-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.type-message {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.type-files {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.content-count {
+  font-size: 0.78rem;
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.content-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.action-btn {
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: #f3f4f6;
+  color: #6b7280;
+  cursor: pointer;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.action-btn:hover {
+  background: #6366f1;
+  color: #fff;
+}
+
+.action-btn.danger:hover {
+  background: #ef4444;
+}
+
+.content-files {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.content-message-preview {
+  margin-top: 1rem;
+  padding: 1rem;
+  background: #fafafa;
+  border-radius: 12px;
+  border-left: 3px solid #6366f1;
+}
+
+.content-message-preview p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #4b5563;
+  font-style: italic;
+  line-height: 1.5;
+}

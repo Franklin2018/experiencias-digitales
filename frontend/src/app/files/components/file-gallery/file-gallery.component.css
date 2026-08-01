@@ -1,0 +1,25 @@
+.gallery-header {
+  margin-bottom: 1rem;
+}
+
+.gallery-header h4 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.gallery-empty {
+  padding: 2rem;
+  text-align: center;
+  color: #9ca3af;
+  background: #fafafa;
+  border-radius: 12px;
+  border: 1px dashed #e5e7eb;
+}
