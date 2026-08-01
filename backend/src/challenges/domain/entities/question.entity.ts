@@ -27,7 +27,7 @@ export class Question {
   @JoinColumn({ name: 'challenge_id' })
   challenge: Challenge;
 
-  @Column({ type: 'uuid' })
+  @Column({ name: 'challenge_id', type: 'uuid' })
   challengeId: string;
 
   @OneToMany(() => AnswerOption, (option) => option.question)

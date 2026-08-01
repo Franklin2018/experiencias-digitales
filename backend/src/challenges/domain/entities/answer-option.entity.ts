@@ -28,7 +28,7 @@ export class AnswerOption {
   @JoinColumn({ name: 'question_id' })
   question: Question;
 
-  @Column({ type: 'uuid' })
+  @Column({ name: 'question_id', type: 'uuid' })
   questionId: string;
 
   @CreateDateColumn({ type: 'timestamp' })

@@ -36,7 +36,7 @@ export class Challenge {
   @JoinColumn({ name: 'content_id' })
   content: Content;
 
-  @Column({ type: 'uuid' })
+  @Column({ name: 'content_id', type: 'uuid' })
   contentId: string;
 
   @OneToMany(() => Question, (question) => question.challenge)
