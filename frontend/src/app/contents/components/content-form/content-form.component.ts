@@ -3,11 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ContentService } from '../../services/content.service';
 import { FileService } from '../../../files/services/file.service';
+import { MessageService } from '../../../messages/services/message.service';
 import { FileUploadComponent } from '../../../files/components/file-upload/file-upload.component';
 import { FileGalleryComponent } from '../../../files/components/file-gallery/file-gallery.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { FileItem } from '../../../files/models/file.model';
 import { Content, ContentType } from '../../models/content.model';
+import { MessageType } from 'src/app/messages/models/message.model';
 
 type ContentKind = 'message' | 'files';
 
@@ -66,7 +68,16 @@ type ContentKind = 'message' | 'files';
 
         <!-- Mensaje -->
         <div class="form-group" *ngIf="kind === 'message'">
-          <label for="messageText">Mensaje</label>
+          <label for="messageTitle">Título del mensaje (opcional)</label>
+          <input
+            id="messageTitle"
+            type="text"
+            [(ngModel)]="messageTitle"
+            placeholder="Ej: Mi carta para ti"
+            maxlength="300"
+            class="form-input" />
+
+          <label for="messageText" style="margin-top: 0.75rem;">Mensaje</label>
           <textarea
             id="messageText"
             [(ngModel)]="messageText"
@@ -107,6 +118,7 @@ type ContentKind = 'message' | 'files';
 export class ContentFormComponent {
   private readonly contentService = inject(ContentService);
   private readonly fileService = inject(FileService);
+  private readonly messageService = inject(MessageService);
 
   @Input() experienceId!: string;
   @Input() editContent?: Content;
@@ -115,6 +127,7 @@ export class ContentFormComponent {
 
   name = '';
   kind: ContentKind = 'files';
+  messageTitle = '';
   messageText = '';
   saving = signal(false);
   formError = signal<string | null>(null);
@@ -129,6 +142,7 @@ export class ContentFormComponent {
       this.name = this.editContent.name;
       this.kind = this.editContent.files && this.editContent.files.length > 0 ? 'files' : 'message';
       if (this.editContent.message) {
+        this.messageTitle = this.editContent.message.title || '';
         this.messageText = this.editContent.message.text;
       }
       if (this.editContent.files) {
@@ -177,8 +191,12 @@ export class ContentFormComponent {
       const content = await this.contentService.createContent(dto);
 
       if (this.kind === 'message') {
-        // TODO: Crear mensaje asociado cuando el backend de messages esté listo
-        // await this.messageService.create({ text: this.messageText.trim(), contentId: content.id });
+        await this.messageService.createMessage({
+          title: this.messageTitle.trim() || undefined,
+          text: this.messageText.trim(),
+          contentId: content.id,
+          type: MessageType.INTRODUCTION,
+        });
       }
 
       if (this.kind === 'files') {

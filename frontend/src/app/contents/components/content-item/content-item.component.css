@@ -84,6 +84,26 @@
   font-weight: 500;
 }
 
+/* Indicadores de desafío y reto */
+.indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  cursor: default;
+}
+
+.indicator-challenge {
+  background: #fef3c7;
+}
+
+.indicator-task {
+  background: #dbeafe;
+}
+
 .content-actions {
   display: flex;
   gap: 0.35rem;
@@ -128,10 +148,67 @@
   border-left: 3px solid #6366f1;
 }
 
+.content-message-preview .message-title {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #374151;
+}
+
 .content-message-preview p {
   margin: 0;
   font-size: 0.9rem;
   color: #4b5563;
   font-style: italic;
   line-height: 1.5;
+}
+
+/* Botones de configuración: Desafío y Reto */
+.content-config-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #f0f0f0;
+}
+
+.config-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  color: #6b7280;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.config-btn:hover {
+  border-color: #6366f1;
+  color: #6366f1;
+  background: #f5f5ff;
+}
+
+.config-btn.active {
+  background: #6366f1;
+  color: #fff;
+  border-color: #6366f1;
+}
+
+.config-btn.active:hover {
+  background: #4f46e5;
+  border-color: #4f46e5;
+}
+
+.config-icon {
+  font-size: 0.9rem;
+}
+
+.config-label {
+  white-space: nowrap;
 }
