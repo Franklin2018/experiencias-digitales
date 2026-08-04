@@ -1,13 +1,20 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { NotificationController } from './controllers/notification.controller';
-import { NotificationService } from './application/services/notification.service';
 import { Notification } from './domain/entities/notification.entity';
+import { Experience } from '../experiences/domain/entities/experience.entity';
+import { NotificationService } from './application/services/notification.service';
+import { NotificationController } from './controllers/notification.controller';
+import { TaskAcceptedListener } from './domain/events/task-accepted.listener';
+import { ExperienceCompletedListener } from './domain/events/experience-completed.listener';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Notification])],
+  imports: [TypeOrmModule.forFeature([Notification, Experience])],
   controllers: [NotificationController],
-  providers: [NotificationService],
+  providers: [
+    NotificationService,
+    TaskAcceptedListener,
+    ExperienceCompletedListener,
+  ],
   exports: [NotificationService],
 })
 export class NotificationsModule {}

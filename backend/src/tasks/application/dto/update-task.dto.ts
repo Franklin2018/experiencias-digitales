@@ -1,4 +1,10 @@
-import { PartialType } from '@nestjs/swagger';
-import { CreateTaskDto } from './create-task.dto';
+import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
-export class UpdateTaskDto extends PartialType(CreateTaskDto) {}
+export class UpdateTaskDto {
+  @ApiPropertyOptional({ description: 'Contexto o descripción del reto' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(2000)
+  context?: string;
+}
