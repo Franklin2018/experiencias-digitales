@@ -161,10 +161,8 @@ export class ContentManagerComponent implements OnInit {
   contentToDelete: string | null = null;
   contentNameToDelete = '';
 
-  // Nombre de la experiencia
   experienceName = signal<string>('');
 
-  // Modal de reto
   showTaskModal = signal(false);
   taskContentId = signal<string | null>(null);
   taskContext = '';
@@ -250,20 +248,18 @@ export class ContentManagerComponent implements OnInit {
       });
   }
 
-  // ===================== CHALLENGE =====================
-
   onConfigureChallenge(contentId: string): void {
     this.router.navigate(['/panel/experiences', this.experienceId, 'contents', contentId, 'challenges']);
   }
-
-  // ===================== TASK =====================
 
   onConfigureTask(contentId: string): void {
     this.taskContentId.set(contentId);
     this.taskError.set(null);
     this.savingTask.set(false);
 
-    const existing = this.taskService.findByContentIdFromStorage(contentId);
+    const content = this.contents().find(c => c.id === contentId);
+    const existing = content?.task;
+
     if (existing) {
       this.taskContext = existing.context;
       this.taskToEdit.set(true);
@@ -295,7 +291,8 @@ export class ContentManagerComponent implements OnInit {
     this.savingTask.set(true);
     try {
       if (this.taskToEdit()) {
-        const existing = this.taskService.findByContentIdFromStorage(contentId);
+        const content = this.contents().find(c => c.id === contentId);
+        const existing = content?.task;
         if (existing) {
           await this.taskService.updateTask(existing.id, { context: this.taskContext.trim() });
         }

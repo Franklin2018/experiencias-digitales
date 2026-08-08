@@ -1,9 +1,8 @@
-import { Component, Input, Output, EventEmitter, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Content } from '../../models/content.model';
 import { FileGalleryComponent } from '../../../files/components/file-gallery/file-gallery.component';
 import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialog/confirm-dialog.component';
-import { TaskService } from '../../../tasks/services/task.service';
 
 @Component({
   selector: 'app-content-item',
@@ -26,7 +25,7 @@ import { TaskService } from '../../../tasks/services/task.service';
               <span class="content-count" *ngIf="kind === 'message' && content.message">
                 Texto guardado
               </span>
-              <!-- Indicadores de desafío y reto (consultan backend + localStorage) -->
+              <!-- Indicadores de desafío y reto (usando relaciones del backend) -->
               <span class="indicator indicator-challenge" *ngIf="hasChallenge" title="Tiene desafío">
                 🏆
               </span>
@@ -92,8 +91,6 @@ import { TaskService } from '../../../tasks/services/task.service';
   styleUrls: ['./content-item.component.css']
 })
 export class ContentItemComponent {
-  private readonly taskService = inject(TaskService);
-
   @Input({ required: true }) content!: Content;
   @Input() order = 0;
   @Output() delete = new EventEmitter<void>();
@@ -113,12 +110,12 @@ export class ContentItemComponent {
     return this.content.files?.length ?? 0;
   }
 
-  /** Consulta localStorage directamente para saber si hay un reto */
+  /** Usa la relación task poblada por el backend */
   get hasTask(): boolean {
-    return !!this.taskService.findByContentIdFromStorage(this.content.id);
+    return !!this.content.task;
   }
 
-  /** Usa el campo del backend (challenge ya viene poblado en el content) */
+  /** Usa la relación challenge poblada por el backend */
   get hasChallenge(): boolean {
     return !!this.content.challenge;
   }

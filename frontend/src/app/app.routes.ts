@@ -23,10 +23,15 @@ export const routes: Routes = [
     ]
   },
 
-  // Experiencia pública por slug (DEBE ir al final para no capturar otras rutas)
+  // Experiencia pública por slug (landing)
   {
     path: 'x/:slug',
     loadComponent: () => import('./public-access/pages/experience-public/experience-public.component').then(m => m.ExperiencePublicComponent)
+  },
+
+  // Vista interactiva de la experiencia para el destinatario
+  { path: 'x/:slug/public', 
+    loadComponent: () => import('./public-access/pages/experience-view/experience-view.component').then(m => m.ExperienceViewComponent)
   },
 
   // 404
