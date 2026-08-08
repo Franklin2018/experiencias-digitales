@@ -94,12 +94,12 @@ export class TaskService {
 
     const content = await this.contentRepository.findOne({
       where: { id: task.contentId },
-      select: ['experienceId'],
+      select: ['experience'],
     });
 
     this.eventEmitter.emit(
       'task.accepted',
-      new TaskAcceptedEvent(saved.id, saved.contentId, content?.experienceId || ''),
+      new TaskAcceptedEvent(saved.id, saved.contentId, content?.experience?.id || ''),
     );
 
     return saved;

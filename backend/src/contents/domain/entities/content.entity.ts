@@ -45,8 +45,8 @@ export class Content {
   @JoinColumn({ name: 'experience_id' })
   experience: Experience;
 
-  @Column({ type: 'uuid' })
-  experienceId: string;
+/*   @Column({ type: 'uuid' })
+  experienceId: string; */
 
   @OneToOne(() => Message, (message) => message.content)
   message: Message | null;

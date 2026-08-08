@@ -33,7 +33,7 @@ export class PublicAccessService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-  async getPublicExperience(slug: string): Promise<Experience> {
+/*   async getPublicExperience(slug: string): Promise<Experience> {
     const experience = await this.experienceRepository.findOne({
       where: { slug, deletedAt: null },
       relations: [
@@ -73,8 +73,49 @@ export class PublicAccessService {
     }
 
     return experience;
-  }
+  } */
 
+async getPublicExperience(slug: string): Promise<Experience> {
+    // 1. Cargar experiencia sin contents (evita bug de TypeORM con relaciones anidadas)
+    const experience = await this.experienceRepository.findOne({
+      where: { slug, deletedAt: null },
+      relations: ['sender', 'experienceRecipients', 'experienceRecipients.recipient'],
+    });
+
+    if (!experience) {
+      throw new NotFoundException('Experiencia no encontrada');
+    }
+
+    // 2. Cargar contents por separado con TODAS las relaciones necesarias
+    const contents = await this.contentRepository.find({
+      where: { experience: { id: experience.id }, deletedAt: null },
+      relations: [
+        'message',
+        'files',
+        'challenge',
+        'challenge.questions',
+        'challenge.questions.options',
+        'task',
+      ],
+      order: {
+        order: 'ASC',
+        challenge: {
+          questions: {
+            order: 'ASC',
+            options: {
+              order: 'ASC',
+            },
+          },
+        },
+      },
+    });
+
+    // 3. Asignar manualmente
+    experience.contents = contents;
+
+    return experience;
+  }
+  
   async acceptTask(id: string): Promise<Task> {
     const task = await this.taskRepository.findOne({
       where: { id, deletedAt: null },
@@ -93,7 +134,7 @@ export class PublicAccessService {
 
     const content = await this.contentRepository.findOne({
       where: { id: task.contentId },
-      select: ['experienceId'],
+      select: ['experience'],
     });
 
     const { TaskAcceptedEvent } = await import(
@@ -101,7 +142,7 @@ export class PublicAccessService {
     );
     this.eventEmitter.emit(
       'task.accepted',
-      new TaskAcceptedEvent(saved.id, saved.contentId, content?.experienceId || ''),
+      new TaskAcceptedEvent(saved.id, saved.contentId, content?.experience?.id || ''),
     );
 
     return saved;

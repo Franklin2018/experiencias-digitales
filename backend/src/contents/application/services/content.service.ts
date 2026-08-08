@@ -33,7 +33,7 @@ export class ContentService {
     private readonly fileRepository: Repository<File>,
   ) {}
 
-  async create(dto: CreateContentDto): Promise<Content> {
+/*   async create(dto: CreateContentDto): Promise<Content> {
     const experience = await this.experienceRepository.findOne({
       where: { id: dto.experienceId, deletedAt: null },
     });
@@ -49,12 +49,41 @@ export class ContentService {
     });
 
     return this.contentRepository.save(content);
+  } */
+
+    async create(dto: CreateContentDto): Promise<Content> {
+    const experience = await this.experienceRepository.findOne({
+      where: { id: dto.experienceId, deletedAt: null },
+    });
+    if (!experience) {
+      throw new NotFoundException('Experiencia no encontrada');
+    }
+
+    const content = this.contentRepository.create({
+      name: dto.name,
+      type: dto.type,
+      experience: { id: dto.experienceId } as Experience,  // ← cambiado
+      order: dto.order ?? 0,
+    });
+
+    return this.contentRepository.save(content);
   }
 
-  async findAll(experienceId?: string): Promise<Content[]> {
+  /* async findAll(experienceId?: string): Promise<Content[]> {
     const where: any = { deletedAt: null };
     if (experienceId) {
       where.experienceId = experienceId;
+    }
+    return this.contentRepository.find({
+      where,
+      order: { order: 'ASC' },
+      relations: ['files', 'message', 'challenge', 'task'],
+    });
+  } */
+  async findAll(experienceId?: string): Promise<Content[]> {
+    const where: any = { deletedAt: null };
+    if (experienceId) {
+      where.experience = { id: experienceId };  // ← cambiado
     }
     return this.contentRepository.find({
       where,
