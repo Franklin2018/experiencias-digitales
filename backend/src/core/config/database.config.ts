@@ -15,6 +15,7 @@ import { AnswerOption } from '../../challenges/domain/entities/answer-option.ent
 import { File } from '../../files/domain/entities/file.entity';
 import { Task } from '../../tasks/domain/entities/task.entity';
 import { Notification } from '../../notifications/domain/entities/notification.entity';
+import { QrCode } from 'src/qr-codes/domain/entities/qr-code.entity';
 
 @Injectable()
 export class DatabaseConfig implements TypeOrmOptionsFactory {
@@ -41,6 +42,7 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
         File,
         Task,
         Notification,
+        QrCode,  // ← AGREGAR ESTO
       ],
       synchronize: this.configService.get<boolean>('DB_SYNCHRONIZE') || false,
       logging: this.configService.get<boolean>('DB_LOGGING') || false,

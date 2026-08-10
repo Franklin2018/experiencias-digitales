@@ -13,6 +13,7 @@ import { Sender } from '../../../senders/domain/entities/sender.entity';
 import { Content } from '../../../contents/domain/entities/content.entity';
 import { Notification } from '../../../notifications/domain/entities/notification.entity';
 import { ExperienceRecipient } from './experience-recipient.entity';
+import { QrCode } from '../../../qr-codes/domain/entities/qr-code.entity';
 
 export enum ExperienceStatus {
   DRAFT = 'draft',
@@ -45,6 +46,8 @@ export class Experience {
   })
   status: ExperienceStatus;
 
+  
+
   @ManyToOne(() => Sender, (sender) => sender.experiences, { eager: true })
   @JoinColumn({ name: 'sender_id' })
   sender: Sender;
@@ -60,6 +63,12 @@ export class Experience {
 
   @OneToMany(() => Notification, (notification) => notification.experience)
   notifications: Notification[];
+
+  @OneToMany(() => QrCode, (qrCode) => qrCode.experience)
+  qrCodes: QrCode[];
+
+  @Column({ type: 'varchar', length: 500, nullable: true })
+  ogImageUrl: string | null;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

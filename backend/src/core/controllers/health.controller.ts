@@ -1,15 +1,33 @@
 import { Controller, Get } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiTags, ApiOperation } from '@nestjs/swagger';
+import { DataSource } from 'typeorm';
 
 @ApiTags('Health')
 @Controller('health')
 export class HealthController {
+  constructor(private readonly dataSource: DataSource) {}
+
   @Get()
-  check() {
+  @ApiOperation({ summary: 'Verificar estado del sistema' })
+  async check() {
+    let dbStatus = 'down';
+    try {
+      await this.dataSource.query('SELECT 1');
+      dbStatus = 'up';
+    } catch {
+      dbStatus = 'down';
+    }
+
     return {
-      status: 'ok',
-      timestamp: new Date().toISOString(),
-      service: 'experiencias-digitales-api',
+      success: true,
+      data: {
+        status: dbStatus === 'up' ? 'healthy' : 'unhealthy',
+        timestamp: new Date().toISOString(),
+        services: {
+          database: dbStatus,
+          api: 'up',
+        },
+      },
     };
   }
 }

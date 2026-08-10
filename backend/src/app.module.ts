@@ -18,6 +18,8 @@ import { ChallengesModule } from './challenges/challenges.module';
 import { TasksModule } from './tasks/tasks.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { PublicAccessModule } from './public-access/public-access.module';
+import { QrCodesModule } from './qr-codes/qr-codes.module';
+import { ShareModule } from './share/share.module';
 
 @Module({
   imports: [
@@ -50,6 +52,8 @@ import { PublicAccessModule } from './public-access/public-access.module';
     TasksModule,
     NotificationsModule,
     PublicAccessModule,
+    QrCodesModule,
+    ShareModule,
   ],
 })
 export class AppModule {}

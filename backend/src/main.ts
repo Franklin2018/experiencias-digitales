@@ -26,10 +26,15 @@ async function bootstrap() {
     type: VersioningType.URI,
     defaultVersion: '1',
   });
-
+  
   // Prefijo global (sin slash inicial para evitar conflictos)
+  // Excluir rutas de compartir que deben servirse sin prefijo API
   const apiPrefix = configService.get('API_PREFIX') || 'api';
-  app.setGlobalPrefix(apiPrefix);
+  app.setGlobalPrefix(apiPrefix, {
+    exclude: [
+      { path: 'share/(.*)', method: 0 }, // GET
+    ],
+  });
 
   // Validación global
   app.useGlobalPipes(
