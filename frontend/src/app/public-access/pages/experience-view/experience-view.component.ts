@@ -2,6 +2,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PublicAccessService } from '../../services/public-access.service';
+import { ShareModalComponent } from '../../../shared/components/share-modal/share-modal.component';
 
 interface Sender {
   id: string;
@@ -93,7 +94,7 @@ type ViewState = 'menu' | 'message' | 'challenge' | 'task' | 'content' | 'comple
 @Component({
   selector: 'app-experience-view',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ShareModalComponent],
   templateUrl: './experience-view.component.html',
   styleUrls: ['./experience-view.component.css']
 })
@@ -114,6 +115,9 @@ export class ExperienceViewComponent implements OnInit {
   taskError = signal<string | null>(null);
   loading = signal(false);
   error = signal<string | null>(null);
+
+  /* 🆕 NUEVO: modal de compartir */
+  shareModalOpen = signal(false);
 
   ngOnInit(): void {
     this.slug = this.route.snapshot.paramMap.get('slug') || '';
@@ -415,6 +419,15 @@ export class ExperienceViewComponent implements OnInit {
     }
   }
 
+  /** 🆕 NUEVO: abrir modal de compartir experiencia */
+  shareExperience(): void {
+    this.shareModalOpen.set(true);
+  }
+
+  closeShareModal(): void {
+    this.shareModalOpen.set(false);
+  }
+
   get viewedCount(): number {
     return this.contents().filter(c => this.isContentViewed(c)).length;
   }
@@ -467,21 +480,13 @@ export class ExperienceViewComponent implements OnInit {
     return '';
   }
 
-  /* ═══════════════════════════════════════
-     MÉTODOS VISUALES — FASE 1
-     ═══════════════════════════════════════ */
-
-  /**
-   * Determina el tipo visual del contenido basado en sus datos reales
-   * (message, files de video, imagen, audio), NO en content.type de la DB.
-   */
   getContentVisualType(content: Content): string {
     if (content.message?.text) return 'letter';
     if (content.files && content.files.length > 0) {
       if (content.files.some(f => this.isVideo(f))) return 'video';
       if (content.files.some(f => this.isImage(f))) return 'photo';
       if (content.files.some(f => this.isAudio(f))) return 'audio';
-      if (content.files.some(f => this.isPdf(f))) return 'photo'; // PDFs como documentos
+      if (content.files.some(f => this.isPdf(f))) return 'photo';
     }
     return 'letter';
   }
@@ -490,7 +495,6 @@ export class ExperienceViewComponent implements OnInit {
     return file.type?.includes('audio') || file.format?.includes('mp3') || file.format?.includes('wav') || file.format?.includes('ogg') || false;
   }
 
-  /** URL de la ilustración según tipo visual */
   getIllustrationUrl(content: Content): string {
     const type = this.getContentVisualType(content);
     const map: Record<string, string> = {
@@ -502,7 +506,6 @@ export class ExperienceViewComponent implements OnInit {
     return map[type] || 'assets/images/illustrations/illustration-letter.png';
   }
 
-  /** Descripción corta según tipo visual */
   getContentDescription(content: Content): string {
     const type = this.getContentVisualType(content);
     const map: Record<string, string> = {
@@ -514,14 +517,12 @@ export class ExperienceViewComponent implements OnInit {
     return map[type] || 'Un detalle especial para ti.';
   }
 
-  /** Estado para el badge */
   getContentStatus(content: Content): string {
     if (!this.isContentUnlocked(content)) return 'locked';
     if (this.isContentViewed(content)) return 'unlocked';
     return 'ready';
   }
 
-  /** Texto del badge */
   getContentStatusLabel(content: Content): string {
     if (!this.isContentUnlocked(content)) return '🔒 Bloqueado';
     if (this.isContentViewed(content)) return '✅ Desbloqueado';

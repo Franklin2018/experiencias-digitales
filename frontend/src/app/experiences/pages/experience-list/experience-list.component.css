@@ -148,7 +148,8 @@
 
     position:relative;
 
-    overflow:hidden;
+    /* FIX: overflow:hidden removido para que el dropdown no se recorte */
+    overflow:visible;
 
     display:flex;
 
@@ -207,6 +208,9 @@
 
     pointer-events:none;
 
+    /* FIX: border-radius para que no se salga de las esquinas redondeadas */
+    border-radius:18px;
+
 }
 
 .experience-card:hover::before{
@@ -224,6 +228,8 @@
     left:0;
     width:100%;
     height:5px;
+    /* FIX: border-radius superior para que no se salga de la card */
+    border-radius:18px 18px 0 0;
 }
 
 .line-draft{
@@ -298,6 +304,16 @@
 
     overflow:hidden;
 
+}
+
+/* NUEVO: contenedor de acciones del header (estado + menú) */
+.card-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
 }
 
 /*=====================================================
@@ -737,6 +753,14 @@
 
     }
 
+    /* NUEVO: en móvil el menú de 3 puntos va al lado del estado */
+    .card-header-actions {
+      width: 100%;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
 }
 
 /*=====================================================
@@ -774,3 +798,73 @@
   box-shadow: 0 8px 18px rgba(139,92,246,.28);
 }
 
+
+/*=====================================================
+= DROPDOWN MENÚ (3 puntos)
+=====================================================*/
+
+.dropdown-wrapper {
+  position: relative;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  background: white;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.15), 0 2px 8px rgba(0,0,0,0.08);
+  z-index: 500;
+  overflow: hidden;
+  animation: dropdownAppear 0.2s ease;
+  border: 1px solid #f1f5f9;
+}
+
+@keyframes dropdownAppear {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: none;
+  background: none;
+  color: #374151;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.dropdown-item:hover {
+  background: #f5f3ff;
+  color: #6366f1;
+}
+
+.dropdown-item span {
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.dropdown-item:not(:last-child) {
+  border-bottom: 1px solid #f8fafc;
+}
+
+.icon-btn.active {
+  background: #6366f1;
+  color: white;
+}
+
+/* NUEVO: estilo específico para el botón de menú en el header */
+.icon-btn.menu-btn {
+  width: 36px;
+  height: 36px;
+  font-size: 0.9rem;
+}

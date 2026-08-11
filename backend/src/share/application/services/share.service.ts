@@ -104,7 +104,8 @@ export class ShareService {
   }
 
   private getShareUrl(slug: string): string {
-    const backendUrl = this.configService.get<string>('BACKEND_URL') || 'http://localhost:3000';
+   // const backendUrl = this.configService.get<string>('BACKEND_URL') || 'http://localhost:3000';
+   const backendUrl = this.configService.get<string>('BACKEND_URL') || 'http://192.168.0.18:3000';
     return `${backendUrl}/share/${slug}`;
   }
 

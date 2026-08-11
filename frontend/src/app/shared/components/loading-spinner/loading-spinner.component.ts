@@ -1,14 +1,16 @@
-import { Component, Input } from '@angular/core';
-import { NgIf } from '@angular/common';
+import { Component, input } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-loading-spinner',
   standalone: true,
-  imports: [NgIf],
+  imports: [CommonModule],
   template: `
-    <div class="spinner-container" [class.overlay]="overlay">
-      <div class="spinner"></div>
-      <p *ngIf="message">{{ message }}</p>
+    <div class="spinner-container" [class.overlay]="overlay()" [class.inline]="!overlay()">
+      <div class="spinner-ring">
+        <div class="spinner-dot"></div>
+      </div>
+      <p *ngIf="message()">{{ message() }}</p>
     </div>
   `,
   styles: [`
@@ -22,27 +24,50 @@ import { NgIf } from '@angular/common';
     .spinner-container.overlay {
       position: fixed;
       inset: 0;
-      background: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.85);
+      backdrop-filter: blur(4px);
       z-index: 9999;
+      animation: fadeIn 0.3s ease;
     }
-    .spinner {
-      width: 40px;
-      height: 40px;
-      border: 3px solid var(--color-border);
-      border-top-color: var(--color-primary);
+    .spinner-container.inline {
+      padding: 3rem 1rem;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .spinner-ring {
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
-      animation: spin 0.8s linear infinite;
+      border: 3px solid #e2e8f0;
+      border-top-color: #6366f1;
+      animation: spin 0.9s linear infinite;
+      position: relative;
+    }
+    .spinner-dot {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 10px;
+      background: #6366f1;
+      border-radius: 50%;
+      box-shadow: 0 0 8px rgba(99,102,241,0.4);
     }
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
     p {
-      color: var(--color-text-muted);
-      font-size: 0.875rem;
+      color: #64748b;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin: 0;
     }
   `]
 })
 export class LoadingSpinnerComponent {
-  @Input() overlay = false;
-  @Input() message = '';
+  overlay = input(false);
+  message = input('');
 }

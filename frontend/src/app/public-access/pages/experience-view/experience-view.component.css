@@ -214,7 +214,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* Colores por tipo visual (inferido de files/message) */
 /* Colores por tipo visual: izquierda oscura → derecha clara */
 .gift-card-ref[data-visual-type="letter"] {
   background: linear-gradient(to right, #FDE047 0%, #FEF9C3 55%, #FFFBEB 100%);

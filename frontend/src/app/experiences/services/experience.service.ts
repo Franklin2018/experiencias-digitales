@@ -35,6 +35,9 @@ export interface Experience {
     /** Agregado para la vista por slug (el backend carga contents en findBySlug) */
   contents?: any[];
 
+  /** QR code generado para esta experiencia */
+  qrCode?: { id: string; imageUrl: string; publicId: string } | null;
+
   createdAt: string;
   updatedAt: string;
 }

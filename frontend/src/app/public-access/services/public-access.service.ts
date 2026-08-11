@@ -9,6 +9,14 @@ interface ApiResponse<T> {
   timestamp?: string;
 }
 
+export interface ShareMetadata {
+  title: string;
+  description: string;
+  imageUrl: string;
+  shareUrl: string;
+  recipientName: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class PublicAccessService {
   private readonly http = inject(HttpClient);
@@ -46,6 +54,15 @@ export class PublicAccessService {
       this.http.post<ApiResponse<any>>(`${this.apiUrl}/public/experiences/${slug}/complete`, {}).subscribe({
         next: () => resolve(),
         error: (err) => reject(err.error?.message || 'Error al completar experiencia'),
+      });
+    });
+  }
+
+  getShareMetadata(slug: string): Promise<ShareMetadata> {
+    return new Promise((resolve, reject) => {
+      this.http.get<ApiResponse<ShareMetadata>>(`${this.apiUrl}/share/${slug}/metadata`).subscribe({
+        next: (res) => resolve(res.data),
+        error: (err) => reject(err.error?.message || 'Error al obtener metadatos'),
       });
     });
   }
