@@ -33,6 +33,10 @@ export const routes: Routes = [
   { path: 'x/:slug/public', 
     loadComponent: () => import('./public-access/pages/experience-view/experience-view.component').then(m => m.ExperienceViewComponent)
   },
+  
+   { path: 'share/:shareSlug', 
+    loadComponent: () => import('./public-access/pages/share-view/share-view.component').then(m => m.ShareViewComponent) 
+  },
 
   // 404
   {

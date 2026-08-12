@@ -28,7 +28,7 @@ export class ShareController {
 }
 
 @ApiTags('Share')
-@Controller('api/shares')
+@Controller('shares')
 export class ShareApiController {
   constructor(private readonly shareService: ShareService) {}
 

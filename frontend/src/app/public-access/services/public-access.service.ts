@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { SharedPublication } from '../../share/models/shared-publication.model';
 
 interface ApiResponse<T> {
   data: T;
@@ -63,6 +64,24 @@ export class PublicAccessService {
       this.http.get<ApiResponse<ShareMetadata>>(`${this.apiUrl}/share/${slug}/metadata`).subscribe({
         next: (res) => resolve(res.data),
         error: (err) => reject(err.error?.message || 'Error al obtener metadatos'),
+      });
+    });
+  }
+
+  saveSharedContents(experienceId: string, contentIds: string[]): Promise<SharedPublication> {
+    return new Promise((resolve, reject) => {
+      this.http.post<ApiResponse<SharedPublication>>(`${this.apiUrl}/shares/experiences/${experienceId}`, { contentIds }).subscribe({
+        next: (res) => resolve(res.data),
+        error: (err) => reject(err.error?.message || 'Error al guardar selección'),
+      });
+    });
+  }
+
+  getSharedPublication(shareSlug: string): Promise<SharedPublication> {
+    return new Promise((resolve, reject) => {
+      this.http.get<ApiResponse<SharedPublication>>(`${this.apiUrl}/public/shares/${shareSlug}`).subscribe({
+        next: (res) => resolve(res.data),
+        error: (err) => reject(err.error?.message || 'Publicación no encontrada'),
       });
     });
   }

@@ -21,7 +21,6 @@
      ═══════════════════════════════════════ -->
 <div class="view-page menu-page" *ngIf="!loading() && !error() && viewState() === 'menu' && experience()">
   <div class="menu-container">
-    <!-- Header -->
     <div class="menu-header-ref">
       <div class="menu-avatar-ref">🎁</div>
       <h1 class="menu-title-ref">Regalos para ti</h1>
@@ -35,7 +34,6 @@
       </div>
     </div>
 
-    <!-- Tarjetas -->
     <div class="gift-list-ref">
       <div
         class="gift-card-ref"
@@ -45,12 +43,10 @@
         [class.gift-new-ref]="isContentUnlocked(content) && !isContentViewed(content)"
         [attr.data-visual-type]="getContentVisualType(content)"
         (click)="selectContent(i)">
-
         <div class="gift-card-inner">
           <div class="gift-illustration">
             <img [src]="getIllustrationUrl(content)" [alt]="content.name" loading="lazy">
           </div>
-
           <div class="gift-meta">
             <h3 class="gift-name">{{ content.name }}</h3>
             <p class="gift-desc">{{ getContentDescription(content) }}</p>
@@ -58,9 +54,7 @@
               {{ getContentStatusLabel(content) }}
             </span>
           </div>
-
           <div class="gift-action">
-            <!-- Check arriba (solo si ya fue visto) -->
             <div class="action-top" *ngIf="isContentViewed(content)">
               <div class="action-icon viewed">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
@@ -68,7 +62,6 @@
                 </svg>
               </div>
             </div>
-            <!-- Flecha abajo (si está desbloqueado) -->
             <div class="action-bottom" *ngIf="isContentUnlocked(content)">
               <div class="action-icon arrow">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -76,7 +69,6 @@
                 </svg>
               </div>
             </div>
-            <!-- Bloqueado (si no está desbloqueado) -->
             <div class="action-bottom" *ngIf="!isContentUnlocked(content)">
               <div class="action-icon locked">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -89,8 +81,6 @@
         </div>
       </div>
     </div>
-
-    <!-- Footer -->
     <p class="menu-footer-ref">Disfruta cada regalo a tu ritmo ✨</p>
   </div>
 </div>
@@ -100,7 +90,6 @@
      ═══════════════════════════════════════ -->
 <div class="view-page message-page-ref" *ngIf="viewState() === 'message' && currentContent()?.message">
   <div class="message-layout">
-    <!-- Botón Volver arriba -->
     <button class="msg-back-btn" (click)="goToMenu()">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <line x1="19" y1="12" x2="5" y2="12"></line>
@@ -108,17 +97,9 @@
       </svg>
       Volver
     </button>
-
-    <!-- Escena del sobre + carta -->
     <div class="envelope-scene-ref">
       <div class="envelope-wrapper">
-        <img
-          src="assets/images/illustrations/envelope-letter.png"
-          alt="Carta"
-          class="envelope-img-ref"
-          loading="eager">
-
-        <!-- Texto superpuesto sobre la carta -->
+        <img src="assets/images/illustrations/envelope-letter.png" alt="Carta" class="envelope-img-ref" loading="eager">
         <div class="letter-overlay-ref">
           <p class="letter-body-ref">{{ currentContent()!.message!.text }}</p>
           <div class="letter-signature-ref">
@@ -128,15 +109,11 @@
         </div>
       </div>
     </div>
-
-    <!-- Dots indicadores -->
     <div class="msg-dots">
       <span class="dot active"></span>
       <span class="dot"></span>
       <span class="dot"></span>
     </div>
-
-    <!-- Botones abajo -->
     <div class="msg-actions-ref">
       <button class="btn-glass" (click)="goToMenu()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -161,9 +138,7 @@
   <div class="view-card lock-card">
     <div class="lock-icon">🔒</div>
     <h2>{{ lockModalContent()!.name }}</h2>
-    <p class="lock-message">
-      Para ver este regalo primero completa el <strong>{{ getLockType(lockModalContent()!) }}</strong>
-    </p>
+    <p class="lock-message">Para ver este regalo primero completa el <strong>{{ getLockType(lockModalContent()!) }}</strong></p>
     <div class="lock-actions">
       <button class="btn-secondary" (click)="closeLockModal()">Volver</button>
       <div class="lock-action-buttons">
@@ -180,33 +155,18 @@
     <div class="challenge-header">
       <span class="back-btn" (click)="goToMenu()">← Volver</span>
       <h2>🎯 Desafío</h2>
-      <p class="challenge-desc" *ngIf="currentContent()!.challenge!.description">
-        {{ currentContent()!.challenge!.description }}
-      </p>
+      <p class="challenge-desc" *ngIf="currentContent()!.challenge!.description">{{ currentContent()!.challenge!.description }}</p>
     </div>
-
     <div class="challenge-progress" *ngIf="currentContent()!.challenge!.questions.length > 1">
       Pregunta {{ currentQuestionIndex() + 1 }} de {{ currentContent()!.challenge!.questions.length }}
     </div>
-
     <div class="question-box" *ngIf="currentContent()!.challenge!.questions[currentQuestionIndex()] as question">
       <h3 class="question-text">{{ question.statement }}</h3>
-
       <div class="options-list">
-        <button
-          class="option-btn"
-          *ngFor="let option of question.options"
-          [class.selected]="selectedOptionId() === option.id"
-          (click)="selectOption(option.id)">
-          {{ option.text }}
-        </button>
+        <button class="option-btn" *ngFor="let option of question.options" [class.selected]="selectedOptionId() === option.id" (click)="selectOption(option.id)">{{ option.text }}</button>
       </div>
-
-      <div class="challenge-result" *ngIf="challengeResult()" [class.success]="challengeResult()!.correct" [class.error]="!challengeResult()!.correct">
-        {{ challengeResult()!.message }}
-      </div>
+      <div class="challenge-result" *ngIf="challengeResult()" [class.success]="challengeResult()!.correct" [class.error]="!challengeResult()!.correct">{{ challengeResult()!.message }}</div>
     </div>
-
     <div class="challenge-actions">
       <button class="btn-secondary" (click)="skipChallenge()" *ngIf="currentContent()?.task">Intentar con el reto</button>
       <button class="btn-primary" [disabled]="!selectedOptionId()" (click)="submitAnswer()">Responder</button>
@@ -221,14 +181,10 @@
       <span class="back-btn" (click)="goToMenu()">← Volver</span>
       <h2>💪 Reto</h2>
     </div>
-
     <div class="task-body">
-      <div class="task-context">
-        <p>{{ currentContent()!.task!.context }}</p>
-      </div>
+      <div class="task-context"><p>{{ currentContent()!.task!.context }}</p></div>
       <div class="task-error" *ngIf="taskError()">{{ taskError() }}</div>
     </div>
-
     <div class="task-actions">
       <button class="btn-secondary" (click)="cancelTask()">Cancelar</button>
       <button class="btn-primary" (click)="acceptTask()">Aceptar reto</button>
@@ -239,16 +195,13 @@
 <!-- ===== CONTENT ===== -->
 <div class="view-page menu-page" *ngIf="viewState() === 'content' && currentContent()">
   <div class="view-card content-card">
-    <div class="content-header">
-      <h2>{{ currentContent()!.name }}</h2>
-    </div>
-
+    <div class="content-header"><h2>{{ currentContent()!.name }}</h2></div>
     <div class="content-media" *ngIf="currentContent()!.files && currentContent()!.files!.length > 0">
       <ng-container *ngFor="let file of currentContent()!.files">
         <video *ngIf="isVideo(file)" [src]="getFileUrl(file)" controls class="media-player"></video>
-
         <img *ngIf="isImage(file)" [src]="getFileUrl(file)" class="media-image" [alt]="file.name">
-
+        <!-- 🆕 FIX: Reproductor de audio -->
+        <audio *ngIf="isAudio(file)" [src]="getFileUrl(file)" controls class="media-player"></audio>
         <div *ngIf="isPdf(file)" class="media-pdf">
           <div class="pdf-placeholder">
             <span class="pdf-icon">📄</span>
@@ -258,11 +211,9 @@
         </div>
       </ng-container>
     </div>
-
     <div class="content-empty" *ngIf="!currentContent()!.files || currentContent()!.files!.length === 0">
       <p>📭 Este contenido no tiene archivos multimedia.</p>
     </div>
-
     <div class="content-actions">
       <button class="btn-secondary" (click)="goToMenu()">← Volver</button>
       <button class="btn-secondary" (click)="shareContent()">🔗 Compartir</button>
@@ -277,7 +228,6 @@
     <div class="completed-icon">🎉</div>
     <h1>¡Experiencia completada!</h1>
     <p>Has recorrido todos los detalles que <strong>{{ experience()!.sender?.name }}</strong> preparó para ti.</p>
-
     <div class="completed-actions">
       <button class="btn-primary" (click)="goToMenu()">Volver al menú</button>
       <button class="btn-secondary" (click)="shareContent()">Compartir contenido</button>
@@ -295,10 +245,19 @@
   </div>
 </div>
 
-<!-- 🆕 NUEVO: Modal de compartir experiencia -->
+<!-- 🆕 NUEVO: Selector de contenidos compartibles -->
+<app-share-content-selector
+  [isOpen]="shareSelectorOpen()"
+  [contents]="selectableContents()"
+  (confirm)="onSelectionConfirmed($event)"
+  (cancel)="onSelectionCancelled()">
+</app-share-content-selector>
+
+<!-- 🆕 NUEVO: Modal de compartir experiencia (ahora con shareSlug) -->
 <app-share-modal
   [isOpen]="shareModalOpen()"
   [slug]="experience()?.slug || ''"
+  [shareSlug]="shareSlug()"
   [experienceName]="experience()?.name || ''"
   [senderName]="experience()?.sender?.name || ''"
   (close)="closeShareModal()">
