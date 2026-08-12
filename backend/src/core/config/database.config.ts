@@ -16,6 +16,7 @@ import { File } from '../../files/domain/entities/file.entity';
 import { Task } from '../../tasks/domain/entities/task.entity';
 import { Notification } from '../../notifications/domain/entities/notification.entity';
 import { QrCode } from 'src/qr-codes/domain/entities/qr-code.entity';
+import { SharedPublication } from '../../share/domain/entities/shared-publication.entity';
 
 @Injectable()
 export class DatabaseConfig implements TypeOrmOptionsFactory {
@@ -42,9 +43,10 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
         File,
         Task,
         Notification,
-        QrCode,  // ← AGREGAR ESTO
+        QrCode,
+        SharedPublication,
       ],
-      synchronize: this.configService.get<boolean>('DB_SYNCHRONIZE') || false,
+      synchronize: false,
       logging: this.configService.get<boolean>('DB_LOGGING') || false,
       migrations: [__dirname + '/migrations/*{.ts,.js}'],
       migrationsRun: false,

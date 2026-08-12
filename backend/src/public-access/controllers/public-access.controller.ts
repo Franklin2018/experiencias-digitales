@@ -9,13 +9,16 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { PublicAccessService } from '../application/services/public-access.service';
+import { ShareService } from '../../share/application/services/share.service';
 import { ResolveChallengeDto } from '../application/dto/resolve-challenge.dto';
-//import { ResolveChallengeDto } from '../dto/resolve-challenge.dto';
 
 @ApiTags('Public Access')
 @Controller('public')
 export class PublicAccessController {
-  constructor(private readonly publicAccessService: PublicAccessService) {}
+  constructor(
+    private readonly publicAccessService: PublicAccessService,
+    private readonly shareService: ShareService,
+  ) {}
 
   @Get('experiences/:slug')
   @ApiOperation({ summary: 'Obtener experiencia pública por slug' })
@@ -49,5 +52,13 @@ export class PublicAccessController {
   async completeExperience(@Param('slug') slug: string) {
     await this.publicAccessService.completeExperience(slug);
     return { success: true, message: 'Experiencia completada' };
+  }
+
+  @Get('shares/:shareSlug')
+  @ApiOperation({ summary: 'Obtener publicación compartida pública por shareSlug' })
+  @ApiResponse({ status: 200, description: 'Publicación compartida pública' })
+  async getSharedPublication(@Param('shareSlug') shareSlug: string) {
+    const publication = await this.shareService.getPublicSharedPublication(shareSlug);
+    return { success: true, data: publication };
   }
 }

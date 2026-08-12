@@ -8,6 +8,7 @@ import { Question } from '../challenges/domain/entities/question.entity';
 import { AnswerOption } from '../challenges/domain/entities/answer-option.entity';
 import { PublicAccessService } from './application/services/public-access.service';
 import { PublicAccessController } from './controllers/public-access.controller';
+import { ShareModule } from '../share/share.module';
 
 @Module({
   imports: [
@@ -17,8 +18,8 @@ import { PublicAccessController } from './controllers/public-access.controller';
       Task,
       Challenge,
       Question,
-      AnswerOption,
-    ]),
+      AnswerOption,      
+    ]),ShareModule,
   ],
   controllers: [PublicAccessController],
   providers: [PublicAccessService],
