@@ -261,18 +261,6 @@ export class RecipientConfigComponent implements OnInit {
   this.resetForm();
 
 }
-/*   onSubmit(): void {
-    if (!this.formData.name.trim()) return;
-
-    this.recipientService.createRecipient({
-      name: this.formData.name,
-      email: this.formData.email || undefined,
-      phone: this.formData.phone || undefined,
-      birthday: this.formData.birthday || undefined,
-    });
-
-    this.resetForm();
-  } */
 
   selectRecipient(recipient: Recipient): void {
     this.editingRecipientId = recipient.id;
@@ -309,14 +297,12 @@ cancelDelete(): void {
     this.cancelDelete();
   }
 
-/*   private resetForm(): void {
+
+  resetForm(): void {
+
+    this.editingRecipientId = null;
+
     this.formData = { name: '', email: '', phone: '', birthday: '' };
-  } */
- resetForm(): void {
 
-  this.editingRecipientId = null;
-
-  this.formData = { name: '', email: '', phone: '', birthday: '' };
-
-}
+  }
 }

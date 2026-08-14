@@ -217,7 +217,6 @@ export class ExperienceFormComponent implements OnInit {
     if (!this.formData.name.trim() || !this.formData.senderId || !this.formData.recipientId) return;
 
     if (this.isEdit) {
-      //console.log(this.formData);
       const updateData = {
           name: this.formData.name,
           description: this.formData.description || undefined,

@@ -65,11 +65,6 @@ export class FileGalleryComponent {
     reordered[index] = reordered[newIndex];
     reordered[newIndex] = temp;
 
-    // const dto = {
-    //   items: reordered.map((f, i) => ({ id: f.id, order: i })),
-    // };
-
-    //nuevo
     const items = reordered.map((f, i) => ({ id: f.id, order: i }));
 
     this.fileService.reorderFiles(items).then(() => {

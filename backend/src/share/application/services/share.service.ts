@@ -141,43 +141,43 @@ export class ShareService {
     const frontendUrl = this.configService.get<string>('FRONTEND_URL') || 'http://localhost:4200';
 
     return `<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${metadata.title} | Experiencias Digitales</title>
-  <meta name="description" content="${metadata.description}">
-  <meta property="og:title" content="${metadata.title}">
-  <meta property="og:description" content="${metadata.description}">
-  <meta property="og:image" content="${metadata.imageUrl}">
-  <meta property="og:url" content="${metadata.shareUrl}">
-  <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="${metadata.title}">
-  <meta name="twitter:description" content="${metadata.description}">
-  <meta name="twitter:image" content="${metadata.imageUrl}">
-  <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
-    .card { background: white; padding: 2rem; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; max-width: 400px; }
-    h1 { color: #6366f1; font-size: 1.5rem; margin-bottom: 0.5rem; }
-    p { color: #64748b; margin-bottom: 1.5rem; }
-    a { display: inline-block; background: #6366f1; color: white; padding: 0.75rem 1.5rem; border-radius: 12px; text-decoration: none; font-weight: 500; }
-    a:hover { background: #4f46e5; }
-  </style>
-</head>
-<body>
-  <div class="card">
-    <h1>${metadata.title}</h1>
-    <p>${metadata.description}</p>
-    <a href="${frontendUrl}/share/${shareSlug}">Ver experiencia</a>
-  </div>
-  <script>
-    setTimeout(() => {
-      window.location.href = '${frontendUrl}/share/${shareSlug}';
-    }, 3000);
-  </script>
-</body>
-</html>`;
+            <html lang="es">
+            <head>
+              <meta charset="utf-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1.0">
+              <title>${metadata.title} | Experiencias Digitales</title>
+              <meta name="description" content="${metadata.description}">
+              <meta property="og:title" content="${metadata.title}">
+              <meta property="og:description" content="${metadata.description}">
+              <meta property="og:image" content="${metadata.imageUrl}">
+              <meta property="og:url" content="${metadata.shareUrl}">
+              <meta property="og:type" content="website">
+              <meta name="twitter:card" content="summary_large_image">
+              <meta name="twitter:title" content="${metadata.title}">
+              <meta name="twitter:description" content="${metadata.description}">
+              <meta name="twitter:image" content="${metadata.imageUrl}">
+              <style>
+                body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+                .card { background: white; padding: 2rem; border-radius: 18px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); text-align: center; max-width: 400px; }
+                h1 { color: #6366f1; font-size: 1.5rem; margin-bottom: 0.5rem; }
+                p { color: #64748b; margin-bottom: 1.5rem; }
+                a { display: inline-block; background: #6366f1; color: white; padding: 0.75rem 1.5rem; border-radius: 12px; text-decoration: none; font-weight: 500; }
+                a:hover { background: #4f46e5; }
+              </style>
+            </head>
+            <body>
+              <div class="card">
+                <h1>${metadata.title}</h1>
+                <p>${metadata.description}</p>
+                <a href="${frontendUrl}/share/${shareSlug}">Ver experiencia</a>
+              </div>
+              <script>
+                setTimeout(() => {
+                  window.location.href = '${frontendUrl}/share/${shareSlug}';
+                }, 3000);
+              </script>
+            </body>
+            </html>`;
   }
 
   private generateShareSlug(): string {

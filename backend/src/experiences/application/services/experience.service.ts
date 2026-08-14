@@ -44,9 +44,6 @@ export class ExperienceService {
       withDeleted: true,
     });
 
-    // console.log('Slug buscado:', slug);
-    // console.log('Resultado de búsqueda:', existingSlug);
-
     if (existingSlug) {
       throw new ConflictException(
       'La dirección URL elegida ya fue utilizada anteriormente. Por favor selecciona otra dirección.'
@@ -134,60 +131,53 @@ export class ExperienceService {
       throw new BadRequestException('No se puede modificar una experiencia que ya ha sido publicada');
     }
 
-    // const updateData: any = { ...updateExperienceDto };
-    // if (updateExperienceDto.eventDate) {
-    //   updateData.eventDate = new Date(updateExperienceDto.eventDate);
-    // }
-
-    // Object.assign(experience, updateData);
-    // return this.experienceRepository.save(experience);
     // Actualizar nombre
-if (updateExperienceDto.name !== undefined) {
-  experience.name = updateExperienceDto.name;
-}
+    if (updateExperienceDto.name !== undefined) {
+      experience.name = updateExperienceDto.name;
+    }
 
-// Actualizar descripción
-if (updateExperienceDto.description !== undefined) {
-  experience.description = updateExperienceDto.description;
-}
+    // Actualizar descripción
+    if (updateExperienceDto.description !== undefined) {
+      experience.description = updateExperienceDto.description;
+    }
 
-// Actualizar fecha
-if (updateExperienceDto.eventDate !== undefined) {
-  experience.eventDate = updateExperienceDto.eventDate || null;
-}
+    // Actualizar fecha
+    if (updateExperienceDto.eventDate !== undefined) {
+      experience.eventDate = updateExperienceDto.eventDate || null;
+    }
 
-// Actualizar remitente
-if (
-  updateExperienceDto.senderId !== undefined &&
-  updateExperienceDto.senderId !== experience.senderId
-) {
-  await this.senderService.findOne(updateExperienceDto.senderId);
+    // Actualizar remitente
+    if (
+      updateExperienceDto.senderId !== undefined &&
+      updateExperienceDto.senderId !== experience.senderId
+    ) {
+        await this.senderService.findOne(updateExperienceDto.senderId);
 
-  experience.senderId = updateExperienceDto.senderId;
+        experience.senderId = updateExperienceDto.senderId;
 
-  // Evita que TypeORM priorice la relación cargada
-  await this.experienceRepository.update(id, {
-  senderId: updateExperienceDto.senderId,
-});
-}
+        // Evita que TypeORM priorice la relación cargada
+        await this.experienceRepository.update(id, {
+        senderId: updateExperienceDto.senderId,
+        });
+      }
 
-await this.experienceRepository.save(experience);
+      await this.experienceRepository.save(experience);
 
-// Actualizar destinatario
-if (updateExperienceDto.recipientId !== undefined) {
-  await this.recipientService.findOne(updateExperienceDto.recipientId);
+      // Actualizar destinatario
+      if (updateExperienceDto.recipientId !== undefined) {
+        await this.recipientService.findOne(updateExperienceDto.recipientId);
+      
+        const experienceRecipient = await this.experienceRecipientRepository.findOne({
+          where: { experienceId: experience.id },
+        });
+      
+        if (experienceRecipient) {
+          experienceRecipient.recipientId = updateExperienceDto.recipientId;
+          await this.experienceRecipientRepository.save(experienceRecipient);
+        }
+      }
 
-  const experienceRecipient = await this.experienceRecipientRepository.findOne({
-    where: { experienceId: experience.id },
-  });
-
-  if (experienceRecipient) {
-    experienceRecipient.recipientId = updateExperienceDto.recipientId;
-    await this.experienceRecipientRepository.save(experienceRecipient);
-  }
-}
-
-return this.findOne(id);
+      return this.findOne(id);
   }
 
   async publish(id: string): Promise<Experience> {

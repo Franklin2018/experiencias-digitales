@@ -20,6 +20,7 @@
     "noFallthroughCasesInSwitch": false,
     "esModuleInterop": true,
     "resolveJsonModule": true,
+    "types": ["node", "multer"],
     "paths": {
       "@core/*": ["src/core/*"],
       "@shared/*": ["src/shared/*"],

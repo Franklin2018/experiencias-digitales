@@ -259,7 +259,6 @@ import { QrCodeService } from '../../services/qr-code.service';
 })
 export class QrCodeModalComponent {
   readonly qrService = inject(QrCodeService);
-  //readonly qrServicePublic = this.qrService;
 
   isOpen = input.required<boolean>();
   experienceId = input.required<string>();
@@ -267,8 +266,6 @@ export class QrCodeModalComponent {
   mode = input<'generate' | 'view'>('view');
   title = input<string>('Código QR');
   close = output<void>();
-
-  //get qrService() { return this.qrServicePublic; }
 
   publicUrl(): string {
     return `${window.location.origin}/x/${this.slug()}`;

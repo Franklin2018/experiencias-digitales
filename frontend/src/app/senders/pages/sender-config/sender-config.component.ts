@@ -257,42 +257,42 @@ export class SenderConfigComponent implements OnInit {
   };
 }
 
-confirmDelete(sender: Sender): void {
-  this.senderToDelete = sender;
-  this.showDeleteDialog = true;
-}
-
-cancelDelete(): void {
-  this.showDeleteDialog = false;
-  this.senderToDelete = null;
-}
-
-deleteSender(): void {
-
-  if (!this.senderToDelete) {
-    return;
+  confirmDelete(sender: Sender): void {
+    this.senderToDelete = sender;
+    this.showDeleteDialog = true;
   }
 
-  this.senderService.deleteSender(this.senderToDelete.id);
-
-  // Si estaba editando ese remitente, limpiamos el formulario
-  if (this.editingSenderId === this.senderToDelete.id) {
-    this.resetForm();
+  cancelDelete(): void {
+    this.showDeleteDialog = false;
+    this.senderToDelete = null;
   }
 
-  this.cancelDelete();
-}
+  deleteSender(): void {
 
-resetForm(): void {
+    if (!this.senderToDelete) {
+      return;
+    }
 
-  this.editingSenderId = null;
+    this.senderService.deleteSender(this.senderToDelete.id);
 
-  this.formData = {
-    name: '',
-    email: '',
-    phone: '',
-    whatsappNumber: '',
-  };
+    // Si estaba editando ese remitente, limpiamos el formulario
+    if (this.editingSenderId === this.senderToDelete.id) {
+      this.resetForm();
+    }
 
-}
+    this.cancelDelete();
+  }
+
+  resetForm(): void {
+
+    this.editingSenderId = null;
+
+    this.formData = {
+      name: '',
+      email: '',
+      phone: '',
+      whatsappNumber: '',
+    };
+
+  }
 }

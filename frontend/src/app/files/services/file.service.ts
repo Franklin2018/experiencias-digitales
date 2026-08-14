@@ -164,24 +164,6 @@ export class FileService {
     });
   }
 
-  // reorderFiles(dto: { items: { id: string; order: number }[] }): Promise<void> {
-  //   return new Promise((resolve, reject) => {
-  //     this.http.patch<ApiResponse<boolean>>(`${this.apiUrl}/files/reorder`, dto).subscribe({
-  //       next: () => {
-  //         this.files.update((list) => {
-  //           const map = new Map(dto.items.map((i) => [i.id, i.order]));
-  //           return list
-  //             .map((f) => ({ ...f, order: map.get(f.id) ?? f.order }))
-  //             .sort((a, b) => a.order - b.order);
-  //         });
-  //         resolve();
-  //       },
-  //       error: (err) => reject(err.error?.message || 'Error al reordenar archivos'),
-  //     });
-  //   });
-  // }
-
-  //nuevo
   reorderFiles(items: ReorderFileItem[]): Promise<void> {
     return new Promise((resolve, reject) => {
       this.http.patch<ApiResponse<boolean>>(`${this.apiUrl}/files/reorder`, items).subscribe({

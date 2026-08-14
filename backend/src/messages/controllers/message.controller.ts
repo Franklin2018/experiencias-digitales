@@ -81,4 +81,3 @@ export class MessageController {
     await this.messageService.remove(id);
   }
 }
-

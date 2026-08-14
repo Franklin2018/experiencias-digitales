@@ -15,7 +15,6 @@ interface ApiResponse<T> {
   message?: string;
   timestamp?: string;
 }
-//nuevo
 export interface ReorderItem {
   id: string;
   order: number;
@@ -84,26 +83,8 @@ export class ContentService {
       });
     });
   }
-
-  // reorderContents(dto: ReorderContentDto): Promise<void> {
-  //   return new Promise((resolve, reject) => {
-  //     this.http.patch<ApiResponse<boolean>>(`${this.apiUrl}/contents/reorder`, dto).subscribe({
-  //       next: () => {
-  //         this.contents.update((list) => {
-  //           const map = new Map(dto.items.map((i) => [i.id, i.order]));
-  //           return list
-  //             .map((c) => ({ ...c, order: map.get(c.id) ?? c.order }))
-  //             .sort((a, b) => a.order - b.order);
-  //         });
-  //         resolve();
-  //       },
-  //       error: (err) => reject(err.error?.message || 'Error al reordenar contenidos'),
-  //     });
-  //   });
-  // }
-
-  //nuevo
-   reorderContents(items: ReorderItem[]): Promise<void> {
+  
+  reorderContents(items: ReorderItem[]): Promise<void> {
     return new Promise((resolve, reject) => {
       this.http.patch<ApiResponse<boolean>>(`${this.apiUrl}/contents/reorder`, items).subscribe({
         next: () => {
@@ -119,7 +100,6 @@ export class ContentService {
       });
     });
   }
-
 
   getContentById(id: string): Content | undefined {
     return this.contents().find((c) => c.id === id);

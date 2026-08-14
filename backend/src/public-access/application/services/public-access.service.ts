@@ -33,48 +33,6 @@ export class PublicAccessService {
     private readonly eventEmitter: EventEmitter2,
   ) {}
 
-/*   async getPublicExperience(slug: string): Promise<Experience> {
-    const experience = await this.experienceRepository.findOne({
-      where: { slug, deletedAt: null },
-      relations: [
-        'sender',
-        'recipient',
-        'contents',
-        'contents.message',
-        'contents.files',
-        'contents.challenge',
-        'contents.challenge.questions',
-        'contents.challenge.questions.options',
-        'contents.task',
-      ],
-      order: {
-        contents: {
-          order: 'ASC',
-          challenge: {
-            questions: {
-              order: 'ASC',
-              options: {
-                order: 'ASC',
-              },
-            },
-          },
-        },
-      },
-    });
-
-    if (!experience) {
-      throw new NotFoundException('Experiencia no encontrada');
-    }
-
-    if (experience.contents) {
-      experience.contents = experience.contents.filter(
-        (c) => c.deletedAt === null,
-      );
-    }
-
-    return experience;
-  } */
-
 async getPublicExperience(slug: string): Promise<Experience> {
     // 1. Cargar experiencia sin contents (evita bug de TypeORM con relaciones anidadas)
     const experience = await this.experienceRepository.findOne({

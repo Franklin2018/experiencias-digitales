@@ -57,6 +57,3 @@ export class ContentResponseDto {
   @ApiProperty({ description: 'Fecha de última actualización' })
   updatedAt: Date;
 }
-
-
-

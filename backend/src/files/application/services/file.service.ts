@@ -67,16 +67,6 @@ export class FileService {
 
     const uploadResult = await this.cloudinaryService.uploadFile(file);
 
-    /* const fileEntity = this.fileRepository.create({
-      originalName: file.originalname,
-      physicalName: uploadResult.public_id,
-      type: fileType,
-      format: this.getExtension(file.originalname),
-      size: file.size,
-      url: uploadResult.secure_url,
-      order: 0,
-      contentId,
-    }); */
     const fileEntity = this.fileRepository.create({
       originalName: file.originalname,
       physicalName: uploadResult.public_id,
@@ -86,7 +76,7 @@ export class FileService {
       url: uploadResult.secure_url,
       order: 0,
       contentId,
-      content: { id: contentId } as Content,  // ← AGREGAR ESTA LÍNEA
+      content: { id: contentId } as Content,  
     });
 
     return this.fileRepository.save(fileEntity);
@@ -119,7 +109,7 @@ export class FileService {
     try {
       await this.cloudinaryService.deleteFile(file.physicalName);
     } catch (err) {
-      console.warn('No se pudo eliminar de Cloudinary:', err.message);
+      console.warn('No se pudo eliminar de Cloudinary:');
     }
 
     await this.fileRepository.softDelete(id);
