@@ -92,14 +92,19 @@ export class TaskService {
 
     const saved = await this.taskRepository.save(task);
 
+    // Cargar el contenido con su relación experience
     const content = await this.contentRepository.findOne({
-      where: { id: task.contentId },
-      select: ['experience'],
+      where: { id: task.contentId, deletedAt: null },
+      relations: ['experience'],
     });
+
+    if (!content || !content.experience) {
+      throw new NotFoundException('Contenido o experiencia asociada no encontrada');
+    }
 
     this.eventEmitter.emit(
       'task.accepted',
-      new TaskAcceptedEvent(saved.id, saved.contentId, content?.experience?.id || ''),
+      new TaskAcceptedEvent(saved.id, saved.contentId, content.experience.id),
     );
 
     return saved;

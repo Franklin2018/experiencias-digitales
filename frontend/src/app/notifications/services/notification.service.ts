@@ -14,7 +14,9 @@ export class NotificationService {
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) {
+    this.loadNotifications();
+  }
 
   loadNotifications(experienceId?: string): void {
     this.loading.set(true);

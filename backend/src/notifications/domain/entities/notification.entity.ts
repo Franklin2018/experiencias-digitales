@@ -7,6 +7,7 @@ import {
   DeleteDateColumn,
   ManyToOne,
   JoinColumn,
+  RelationId,
 } from 'typeorm';
 import { Experience } from '../../../experiences/domain/entities/experience.entity';
 
@@ -54,8 +55,11 @@ export class Notification {
   @JoinColumn({ name: 'experience_id' })
   experience: Experience;
 
-  @Column({ type: 'uuid' })
+  @RelationId((notification: Notification) => notification.experience)
   experienceId: string;
+
+  @Column({ type: 'uuid', nullable: true })
+  contentId: string | null;
 
   @CreateDateColumn({ type: 'timestamp' })
   createdAt: Date;

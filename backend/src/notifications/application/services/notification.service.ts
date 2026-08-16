@@ -18,7 +18,7 @@ export class NotificationService {
     private readonly experienceRepository: Repository<Experience>,
   ) {}
 
-  async create(dto: CreateNotificationDto): Promise<Notification> {
+  async create(dto: CreateNotificationDto & { contentId?: string }): Promise<Notification> {
     const experience = await this.experienceRepository.findOne({
       where: { id: dto.experienceId, deletedAt: null },
     });
@@ -26,12 +26,32 @@ export class NotificationService {
       throw new NotFoundException('Experiencia no encontrada');
     }
 
+    // Prevenir duplicados: verificar si ya existe una notificación para esta
+    // experiencia con el mismo eventSource (y contentId cuando aplica)
+    const whereDuplicate: any = {
+      experience: { id: dto.experienceId },
+      eventSource: dto.eventSource,
+      deletedAt: null,
+    };
+    if (dto.contentId) {
+      whereDuplicate.contentId = dto.contentId;
+    }
+
+    const existing = await this.notificationRepository.findOne({
+      where: whereDuplicate,
+    });
+
+    if (existing) {
+      return existing;
+    }
+
     const notification = this.notificationRepository.create({
       eventSource: dto.eventSource,
       channel: dto.channel || NotificationChannel.PUSH,
       status: NotificationStatus.PENDING,
       message: dto.message,
-      experienceId: dto.experienceId,
+      experience: { id: dto.experienceId },
+      contentId: dto.contentId || null,
       isRead: false,
     });
 
@@ -41,7 +61,7 @@ export class NotificationService {
   async findAll(experienceId?: string, isRead?: boolean): Promise<Notification[]> {
     const where: any = { deletedAt: null };
     if (experienceId) {
-      where.experienceId = experienceId;
+      where.experience = { id: experienceId };
     }
     if (isRead !== undefined) {
       where.isRead = isRead;
@@ -49,12 +69,14 @@ export class NotificationService {
     return this.notificationRepository.find({
       where,
       order: { createdAt: 'DESC' },
+      loadRelationIds: true,
     });
   }
 
   async findOne(id: string): Promise<Notification> {
     const notification = await this.notificationRepository.findOne({
       where: { id, deletedAt: null },
+      loadRelationIds: true,
     });
     if (!notification) {
       throw new NotFoundException('Notificación no encontrada');
