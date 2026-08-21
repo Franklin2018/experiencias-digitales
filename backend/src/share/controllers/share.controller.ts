@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { Response } from 'express';
+import { Public } from '../../auth/decorators/public.decorator';
 import { ShareService } from '../application/services/share.service';
 import { ShareMetadataDto } from '../application/dto/share-metadata.dto';
 import { SelectContentsDto } from '../application/dto/select-contents.dto';
@@ -18,6 +19,7 @@ import { SharedPublicationResponseDto } from '../application/dto/shared-publicat
 export class ShareController {
   constructor(private readonly shareService: ShareService) {}
 
+  @Public()
   @Get(':shareSlug')
   @ApiOperation({ summary: 'Página de compartir publicación (HTML con OG tags)' })
   async getSharePage(@Param('shareSlug') shareSlug: string, @Res() res: Response) {
@@ -43,6 +45,7 @@ export class ShareApiController {
     return { success: true, data: publication };
   }
 
+  @Public()
   @Get(':shareSlug/metadata')
   @ApiOperation({ summary: 'Obtener metadatos para compartir publicación' })
   @ApiResponse({ status: 200, type: ShareMetadataDto })

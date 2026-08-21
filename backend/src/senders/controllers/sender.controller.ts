@@ -9,25 +9,53 @@ import {
   Param,
   HttpCode,
   HttpStatus,
+  UseInterceptors,
+  ClassSerializerInterceptor,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { SenderService } from '../application/services/sender.service';
 import { CreateSenderDto } from '../application/dto/create-sender.dto';
 import { UpdateSenderDto } from '../application/dto/update-sender.dto';
 import { SenderResponseDto } from '../application/dto/sender-response.dto';
 import { ResponseWrapperDto } from '../../shared/dto/response-wrapper.dto';
+import { CurrentSender } from '../../auth/decorators/current-sender.decorator';
+import { Sender } from '../domain/entities/sender.entity';
 
 @ApiTags('Senders')
+@ApiBearerAuth()
+@UseInterceptors(ClassSerializerInterceptor)
 @Controller('senders')
 export class SenderController {
   constructor(private readonly senderService: SenderService) {}
 
-  @Post()
-  @ApiOperation({ summary: 'Crear un nuevo remitente' })
-  @ApiResponse({ status: 201, description: 'Remitente creado exitosamente', type: SenderResponseDto })
-  async create(@Body() createSenderDto: CreateSenderDto): Promise<ResponseWrapperDto<SenderResponseDto>> {
-    const sender = await this.senderService.create(createSenderDto);
-    return ResponseWrapperDto.success(sender, 'Remitente creado exitosamente');
+  @Get('me')
+  @ApiOperation({ summary: 'Obtener mi perfil' })
+  @ApiResponse({ status: 200, type: SenderResponseDto })
+  async getProfile(
+    @CurrentSender() sender: Sender,
+  ): Promise<ResponseWrapperDto<SenderResponseDto>> {
+    const profile = await this.senderService.findOne(sender.id);
+    return ResponseWrapperDto.success(profile, 'Perfil obtenido exitosamente');
+  }
+
+  @Patch('me')
+  @ApiOperation({ summary: 'Actualizar mi perfil' })
+  @ApiResponse({ status: 200, type: SenderResponseDto })
+  async updateProfile(
+    @Body() updateSenderDto: UpdateSenderDto,
+    @CurrentSender() sender: Sender,
+  ): Promise<ResponseWrapperDto<SenderResponseDto>> {
+    const updated = await this.senderService.update(sender.id, updateSenderDto);
+    return ResponseWrapperDto.success(updated, 'Perfil actualizado exitosamente');
+  }
+
+  @Delete('me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Eliminar mi cuenta (soft delete)' })
+  async removeMyAccount(
+    @CurrentSender() sender: Sender,
+  ): Promise<void> {
+    await this.senderService.remove(sender.id);
   }
 
   @Get()

@@ -32,6 +32,17 @@ export class RecipientService {
 
   constructor(private readonly http: HttpClient) {}
 
+  /**
+   * Limpia todo el estado del servicio.
+   * Invocar durante el flujo de logout para evitar fugas de datos entre sesiones.
+   */
+  clearState(): void {
+    this.recipients.set([]);
+    this.currentRecipient.set(null);
+    this.loading.set(false);
+    this.error.set(null);
+  }
+
   loadRecipients(): void {
     this.loading.set(true);
     this.error.set(null);

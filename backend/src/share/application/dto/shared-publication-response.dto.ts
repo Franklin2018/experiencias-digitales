@@ -1,6 +1,39 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Content } from '../../../contents/domain/entities/content.entity';
-import { Experience } from '../../../experiences/domain/entities/experience.entity';
+import { ExperienceStatus } from '../../../experiences/domain/entities/experience.entity';
+
+class SharedExperienceDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  name: string;
+
+  @ApiProperty()
+  slug: string;
+
+  @ApiProperty({ nullable: true })
+  description: string | null;
+
+  @ApiProperty({ nullable: true })
+  eventDate: string | null;
+
+  @ApiProperty({ enum: ExperienceStatus })
+  status: ExperienceStatus;
+
+  @ApiProperty({ nullable: true })
+  ogImageUrl: string | null;
+}
+
+class SharedContentDto {
+  @ApiProperty()
+  id: string;
+
+  @ApiProperty()
+  type: string;
+
+  @ApiProperty()
+  order: number;
+}
 
 export class SharedPublicationResponseDto {
   @ApiProperty()
@@ -12,14 +45,14 @@ export class SharedPublicationResponseDto {
   @ApiProperty()
   experienceId: string;
 
-  @ApiProperty({ type: () => Experience })
-  experience: Experience;
+  @ApiProperty({ type: () => SharedExperienceDto })
+  experience: SharedExperienceDto;
 
   @ApiProperty()
   isActive: boolean;
 
-  @ApiProperty({ type: () => [Content] })
-  authorizedContents: Content[];
+  @ApiProperty({ type: () => [SharedContentDto] })
+  authorizedContents: SharedContentDto[];
 
   @ApiProperty()
   createdAt: Date;

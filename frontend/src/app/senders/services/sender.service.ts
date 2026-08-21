@@ -1,6 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
+import { Observable, tap } from 'rxjs';
 
 export interface Sender {
   id: string;
@@ -84,23 +85,73 @@ export class SenderService {
   }
 
   deleteSender(id: string): void {
-  this.loading.set(true);
-  this.error.set(null);
+    this.loading.set(true);
+    this.error.set(null);
 
-  this.http.delete(`${this.apiUrl}/${id}`).subscribe({
-    next: () => {
-      // Si el remitente eliminado era el seleccionado, lo limpiamos
-      this.currentSender.set(null);
+    this.http.delete(`${this.apiUrl}/${id}`).subscribe({
+      next: () => {
+        this.currentSender.set(null);
+        this.loadSenders();
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Error al eliminar remitente');
+        this.loading.set(false);
+      },
+    });
+  }
 
-      // Recargamos la lista
-      this.loadSenders();
+  loadSenderById(id: string): void {
+    this.loading.set(true);
+    this.error.set(null);
 
-      this.loading.set(false);
-    },
-    error: (err) => {
-      this.error.set(err.error?.message || 'Error al eliminar remitente');
-      this.loading.set(false);
-    },
-  });
-}
+    this.http.get<{ data: Sender }>(`${this.apiUrl}/${id}`).subscribe({
+      next: (response) => {
+        this.currentSender.set(response.data);
+        this.loading.set(false);
+      },
+      error: (err) => {
+        this.error.set(err.error?.message || 'Error al cargar perfil');
+        this.loading.set(false);
+      },
+    });
+  }
+
+  /** 🆕 Cargar el perfil del sender autenticado vía GET /senders/me */
+  loadMyProfile(): Observable<{ data: Sender }> {
+    this.loading.set(true);
+    this.error.set(null);
+
+    return this.http.get<{ data: Sender }>(`${this.apiUrl}/me`).pipe(
+      tap({
+        next: (response) => {
+          this.currentSender.set(response.data);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.error.set(err.error?.message || 'Error al cargar tu perfil');
+          this.loading.set(false);
+        },
+      })
+    );
+  }
+
+  /** 🆕 Actualizar el perfil del sender autenticado vía PATCH /senders/me */
+  updateMyProfile(sender: Partial<CreateSenderRequest>): Observable<{ data: Sender }> {
+    this.loading.set(true);
+    this.error.set(null);
+
+    return this.http.patch<{ data: Sender }>(`${this.apiUrl}/me`, sender).pipe(
+      tap({
+        next: (response) => {
+          this.currentSender.set(response.data);
+          this.loading.set(false);
+        },
+        error: (err) => {
+          this.error.set(err.error?.message || 'Error al actualizar tu perfil');
+          this.loading.set(false);
+        },
+      })
+    );
+  }
 }

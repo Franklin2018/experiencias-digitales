@@ -1,6 +1,7 @@
 import { IsString, IsOptional, IsDateString, IsUUID, IsEnum, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { ExperienceStatus } from '../../domain/entities/experience.entity';
+import { IsFutureDate } from '../../../shared/validators/is-future-date.validator';
 
 export class CreateExperienceDto {
   @ApiProperty({ example: 'Mi Experiencia Especial', description: 'Nombre de la experiencia' })
@@ -19,9 +20,10 @@ export class CreateExperienceDto {
   @IsString()
   description?: string;
 
-  @ApiPropertyOptional({ example: '2026-08-15', description: 'Fecha del evento o celebración' })
+  @ApiPropertyOptional({ example: '2026-08-15', description: 'Fecha del evento o celebración (hoy o futura)' })
   @IsOptional()
   @IsDateString()
+  @IsFutureDate({ message: 'La fecha del evento debe ser hoy o una fecha futura' })
   eventDate?: string;
 
   @ApiProperty({ example: 'uuid-del-sender', description: 'ID del remitente' })

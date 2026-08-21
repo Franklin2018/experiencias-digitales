@@ -16,6 +16,8 @@ import { CreateRecipientDto } from '../application/dto/create-recipient.dto';
 import { UpdateRecipientDto } from '../application/dto/update-recipient.dto';
 import { RecipientResponseDto } from '../application/dto/recipient-response.dto';
 import { ResponseWrapperDto } from '../../shared/dto/response-wrapper.dto';
+import { CurrentSender } from '../../auth/decorators/current-sender.decorator';
+import { Sender } from '../../senders/domain/entities/sender.entity';
 
 @ApiTags('Recipients')
 @Controller('recipients')
@@ -25,16 +27,21 @@ export class RecipientController {
   @Post()
   @ApiOperation({ summary: 'Crear un nuevo destinatario' })
   @ApiResponse({ status: 201, description: 'Destinatario creado exitosamente', type: RecipientResponseDto })
-  async create(@Body() createRecipientDto: CreateRecipientDto): Promise<ResponseWrapperDto<RecipientResponseDto>> {
-    const recipient = await this.recipientService.create(createRecipientDto);
+  async create(
+    @Body() createRecipientDto: CreateRecipientDto,
+    @CurrentSender() sender: Sender,
+  ): Promise<ResponseWrapperDto<RecipientResponseDto>> {
+    const recipient = await this.recipientService.create(createRecipientDto, sender.id);
     return ResponseWrapperDto.success(recipient, 'Destinatario creado exitosamente');
   }
 
   @Get()
-  @ApiOperation({ summary: 'Obtener todos los destinatarios' })
+  @ApiOperation({ summary: 'Obtener todos los destinatarios del sender autenticado' })
   @ApiResponse({ status: 200, description: 'Lista de destinatarios', type: [RecipientResponseDto] })
-  async findAll(): Promise<ResponseWrapperDto<RecipientResponseDto[]>> {
-    const recipients = await this.recipientService.findAll();
+  async findAll(
+    @CurrentSender() sender: Sender,
+  ): Promise<ResponseWrapperDto<RecipientResponseDto[]>> {
+    const recipients = await this.recipientService.findAll(sender.id);
     return ResponseWrapperDto.success(recipients, 'Destinatarios obtenidos exitosamente');
   }
 
@@ -42,8 +49,11 @@ export class RecipientController {
   @ApiOperation({ summary: 'Obtener un destinatario por ID' })
   @ApiResponse({ status: 200, description: 'Destinatario encontrado', type: RecipientResponseDto })
   @ApiResponse({ status: 404, description: 'Destinatario no encontrado' })
-  async findOne(@Param('id') id: string): Promise<ResponseWrapperDto<RecipientResponseDto>> {
-    const recipient = await this.recipientService.findOne(id);
+  async findOne(
+    @Param('id') id: string,
+    @CurrentSender() sender: Sender,
+  ): Promise<ResponseWrapperDto<RecipientResponseDto>> {
+    const recipient = await this.recipientService.findOne(id, sender.id);
     return ResponseWrapperDto.success(recipient, 'Destinatario obtenido exitosamente');
   }
 
@@ -53,8 +63,9 @@ export class RecipientController {
   async update(
     @Param('id') id: string,
     @Body() updateRecipientDto: UpdateRecipientDto,
+    @CurrentSender() sender: Sender,
   ): Promise<ResponseWrapperDto<RecipientResponseDto>> {
-    const recipient = await this.recipientService.update(id, updateRecipientDto);
+    const recipient = await this.recipientService.update(id, updateRecipientDto, sender.id);
     return ResponseWrapperDto.success(recipient, 'Destinatario actualizado exitosamente');
   }
 
@@ -64,8 +75,9 @@ export class RecipientController {
   async partialUpdate(
     @Param('id') id: string,
     @Body() updateRecipientDto: UpdateRecipientDto,
+    @CurrentSender() sender: Sender,
   ): Promise<ResponseWrapperDto<RecipientResponseDto>> {
-    const recipient = await this.recipientService.update(id, updateRecipientDto);
+    const recipient = await this.recipientService.update(id, updateRecipientDto, sender.id);
     return ResponseWrapperDto.success(recipient, 'Destinatario actualizado exitosamente');
   }
 
@@ -73,7 +85,10 @@ export class RecipientController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Eliminar un destinatario (soft delete)' })
   @ApiResponse({ status: 204, description: 'Destinatario eliminado' })
-  async remove(@Param('id') id: string): Promise<void> {
-    await this.recipientService.remove(id);
+  async remove(
+    @Param('id') id: string,
+    @CurrentSender() sender: Sender,
+  ): Promise<void> {
+    await this.recipientService.remove(id, sender.id);
   }
 }

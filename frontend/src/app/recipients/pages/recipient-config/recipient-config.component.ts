@@ -127,7 +127,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
   </button>
 
 </div>
-          
+
         </div>
       </div>
     </div>
@@ -228,6 +228,8 @@ export class RecipientConfigComponent implements OnInit {
   recipientToDelete: Recipient | null = null;
 
   ngOnInit(): void {
+    // Asegurar que no quede estado residual de una sesión o navegación previa
+    this.resetForm();
     this.recipientService.loadRecipients();
   }
 

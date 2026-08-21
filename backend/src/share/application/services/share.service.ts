@@ -114,8 +114,31 @@ export class ShareService {
     return this.mapToResponseDto(publication);
   }
 
-  async getMetadata(shareSlug: string): Promise<ShareMetadataDto> {
-    const publication = await this.getPublicSharedPublication(shareSlug);
+    async getMetadata(shareSlug: string): Promise<ShareMetadataDto> {
+    const publication = await this.sharedPublicationRepository
+      .createQueryBuilder('sp')
+      .leftJoinAndSelect('sp.experience', 'experience')
+      .leftJoinAndSelect('experience.experienceRecipients', 'experienceRecipients')
+      .leftJoinAndSelect('experienceRecipients.recipient', 'recipient')
+      .leftJoinAndSelect('sp.authorizedContents', 'content')
+      .leftJoinAndSelect('content.files', 'file')
+      .leftJoinAndSelect('content.message', 'message')
+      .leftJoinAndSelect('content.challenge', 'challenge')
+      .leftJoinAndSelect('content.task', 'task')
+      .where('sp.shareSlug = :shareSlug', { shareSlug })
+      .andWhere('sp.deletedAt IS NULL')
+      .andWhere('sp.isActive = true')
+      .andWhere('experience.deletedAt IS NULL')
+      .andWhere('content.deletedAt IS NULL')
+      .andWhere('(file.deletedAt IS NULL OR file.id IS NULL)')
+      .orderBy('content.order', 'ASC')
+      .addOrderBy('file.order', 'ASC')
+      .getOne();
+
+    if (!publication) {
+      throw new NotFoundException('Publicación compartida no encontrada o inactiva');
+    }
+
     const experience = publication.experience;
     const recipientName = this.getRecipientName(experience);
     const shareUrl = this.getShareUrl(shareSlug);
@@ -194,14 +217,27 @@ export class ShareService {
     return recipient?.name || 'ti';
   }
 
-    private mapToResponseDto(publication: SharedPublication): SharedPublicationResponseDto {
+  private mapToResponseDto(publication: SharedPublication): SharedPublicationResponseDto {
+    const exp = publication.experience;
     return {
       id: publication.id,
       shareSlug: publication.shareSlug,
       experienceId: publication.experienceId,
-      experience: publication.experience,
+      experience: {
+        id: exp.id,
+        name: exp.name,
+        slug: exp.slug,
+        description: exp.description ?? null,
+        eventDate: exp.eventDate ?? null,
+        status: exp.status,
+        ogImageUrl: exp.ogImageUrl ?? null,
+      },
       isActive: publication.isActive,
-      authorizedContents: publication.authorizedContents || [],
+      authorizedContents: (publication.authorizedContents || []).map((content) => ({
+        id: content.id,
+        type: content.type,
+        order: content.order,
+      })),
       createdAt: publication.createdAt,
       updatedAt: publication.updatedAt,
     };

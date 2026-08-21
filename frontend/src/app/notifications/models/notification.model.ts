@@ -5,6 +5,7 @@ export interface Notification {
   status: string;
   message: string;
   experienceId: string;
+  senderId?: string;
   isRead: boolean;
   createdAt: string;
   updatedAt: string;

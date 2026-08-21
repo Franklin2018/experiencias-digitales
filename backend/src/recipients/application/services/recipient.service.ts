@@ -12,25 +12,28 @@ export class RecipientService {
     private readonly recipientRepository: Repository<Recipient>,
   ) {}
 
-  async create(createRecipientDto: CreateRecipientDto): Promise<Recipient> {
+  async create(createRecipientDto: CreateRecipientDto, senderId: string): Promise<Recipient> {
     const recipient = this.recipientRepository.create({
       ...createRecipientDto,
+      senderId,
       birthday: createRecipientDto.birthday ? new Date(createRecipientDto.birthday) : null,
     });
     return this.recipientRepository.save(recipient);
   }
 
-  async findAll(): Promise<Recipient[]> {
+  async findAll(senderId: string): Promise<Recipient[]> {
     return this.recipientRepository.find({
-      where: { deletedAt: null },
+      where: { senderId, deletedAt: null },
       order: { createdAt: 'DESC' },
     });
   }
 
-  async findOne(id: string): Promise<Recipient> {
-    const recipient = await this.recipientRepository.findOne({
-      where: { id, deletedAt: null },
-    });
+  async findOne(id: string, senderId?: string): Promise<Recipient> {
+    const where: any = { id, deletedAt: null };
+    if (senderId) {
+      where.senderId = senderId;
+    }
+    const recipient = await this.recipientRepository.findOne({ where });
 
     if (!recipient) {
       throw new NotFoundException(`Destinatario con ID "${id}" no encontrado`);
@@ -39,8 +42,8 @@ export class RecipientService {
     return recipient;
   }
 
-  async update(id: string, updateRecipientDto: UpdateRecipientDto): Promise<Recipient> {
-    const recipient = await this.findOne(id);
+  async update(id: string, updateRecipientDto: UpdateRecipientDto, senderId: string): Promise<Recipient> {
+    const recipient = await this.findOne(id, senderId);
     const updateData: any = { ...updateRecipientDto };
     if (updateRecipientDto.birthday) {
       updateData.birthday = new Date(updateRecipientDto.birthday);
@@ -49,8 +52,20 @@ export class RecipientService {
     return this.recipientRepository.save(recipient);
   }
 
-  async remove(id: string): Promise<void> {
-    const recipient = await this.findOne(id);
+  async remove(id: string, senderId: string): Promise<void> {
+    const recipient = await this.findOne(id, senderId);
     await this.recipientRepository.softRemove(recipient);
+  }
+
+  async validateOwnership(recipientId: string, senderId: string): Promise<Recipient> {
+    const recipient = await this.recipientRepository.findOne({
+      where: { id: recipientId, senderId, deletedAt: null },
+    });
+
+    if (!recipient) {
+      throw new NotFoundException(`Destinatario con ID "${recipientId}" no encontrado`);
+    }
+
+    return recipient;
   }
 }

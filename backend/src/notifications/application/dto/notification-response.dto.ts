@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { NotificationStatus, NotificationChannel } from '../../domain/entities/notification.entity';
 
 export class NotificationResponseDto {
@@ -22,6 +22,9 @@ export class NotificationResponseDto {
 
   @ApiProperty()
   experienceId: string;
+
+  @ApiPropertyOptional()
+  senderId?: string;
 
   @ApiProperty()
   createdAt: Date;

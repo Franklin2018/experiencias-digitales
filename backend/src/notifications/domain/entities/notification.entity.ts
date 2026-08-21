@@ -10,6 +10,7 @@ import {
   RelationId,
 } from 'typeorm';
 import { Experience } from '../../../experiences/domain/entities/experience.entity';
+import { Sender } from '../../../senders/domain/entities/sender.entity';
 
 export enum NotificationStatus {
   PENDING = 'pending',
@@ -57,6 +58,13 @@ export class Notification {
 
   @RelationId((notification: Notification) => notification.experience)
   experienceId: string;
+
+  @ManyToOne(() => Sender, (sender) => sender.notifications)
+  @JoinColumn({ name: 'sender_id' })
+  sender: Sender;
+
+  @Column({ name: 'sender_id', type: 'uuid' })
+  senderId: string ;
 
   @Column({ type: 'uuid', nullable: true })
   contentId: string | null;

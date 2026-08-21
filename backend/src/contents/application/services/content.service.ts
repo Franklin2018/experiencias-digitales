@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Content } from '../../domain/entities/content.entity';
@@ -33,49 +33,82 @@ export class ContentService {
     private readonly fileRepository: Repository<File>,
   ) {}
 
-    async create(dto: CreateContentDto): Promise<Content> {
+  // ============================================================
+  // HELPERS DE OWNERSHIP
+  // ============================================================
+  private async verifyExperienceOwnership(
+    experienceId: string,
+    senderId: string,
+  ): Promise<void> {
     const experience = await this.experienceRepository.findOne({
-      where: { id: dto.experienceId, deletedAt: null },
+      where: { id: experienceId, deletedAt: null },
     });
+
     if (!experience) {
       throw new NotFoundException('Experiencia no encontrada');
     }
 
+    if (experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para esta experiencia');
+    }
+  }
+
+  private async verifyContentOwnership(
+    contentId: string,
+    senderId: string,
+  ): Promise<Content> {
+    const content = await this.contentRepository.findOne({
+      where: { id: contentId, deletedAt: null },
+      relations: ['experience'],
+    });
+
+    if (!content) {
+      throw new NotFoundException('Contenido no encontrado');
+    }
+
+    if (!content.experience || content.experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para este contenido');
+    }
+
+    return content;
+  }
+
+  // ============================================================
+  // CRUD
+  // ============================================================
+  async create(dto: CreateContentDto, senderId: string): Promise<Content> {
+    await this.verifyExperienceOwnership(dto.experienceId, senderId);
+
     const content = this.contentRepository.create({
       name: dto.name,
       type: dto.type,
-      experience: { id: dto.experienceId } as Experience,  // ← cambiado
+      experience: { id: dto.experienceId } as Experience,
       order: dto.order ?? 0,
     });
 
     return this.contentRepository.save(content);
   }
 
-  async findAll(experienceId?: string): Promise<Content[]> {
-    const where: any = { deletedAt: null };
-    if (experienceId) {
-      where.experience = { id: experienceId };  // ← cambiado
-    }
+  async findAll(experienceId: string, senderId: string): Promise<Content[]> {
+    await this.verifyExperienceOwnership(experienceId, senderId);
+
     return this.contentRepository.find({
-      where,
+      where: { experience: { id: experienceId }, deletedAt: null },
       order: { order: 'ASC' },
       relations: ['files', 'message', 'challenge', 'task'],
     });
   }
 
-  async findOne(id: string): Promise<Content> {
-    const content = await this.contentRepository.findOne({
-      where: { id, deletedAt: null },
-      relations: ['files', 'message', 'challenge', 'task'],
-    });
-    if (!content) {
-      throw new NotFoundException('Contenido no encontrado');
-    }
-    return content;
+  async findOne(id: string, senderId: string): Promise<Content> {
+    return this.verifyContentOwnership(id, senderId);
   }
 
-  async update(id: string, dto: UpdateContentDto): Promise<Content> {
-    const content = await this.findOne(id);
+  async update(
+    id: string,
+    dto: UpdateContentDto,
+    senderId: string,
+  ): Promise<Content> {
+    const content = await this.verifyContentOwnership(id, senderId);
 
     if (dto.name !== undefined) content.name = dto.name;
     if (dto.type !== undefined) content.type = dto.type;
@@ -84,7 +117,7 @@ export class ContentService {
     return this.contentRepository.save(content);
   }
 
-  async remove(id: string): Promise<void> {
+  async remove(id: string, senderId: string): Promise<void> {
     const content = await this.contentRepository.findOne({
       where: { id, deletedAt: null },
       relations: [
@@ -94,6 +127,7 @@ export class ContentService {
         'challenge.questions.options',
         'task',
         'files',
+        'experience',
       ],
     });
 
@@ -101,7 +135,11 @@ export class ContentService {
       throw new NotFoundException('Contenido no encontrado');
     }
 
-    // 1. Soft delete de AnswerOptions
+    if (!content.experience || content.experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para este contenido');
+    }
+
+    // Soft delete en cascada
     if (content.challenge?.questions) {
       for (const question of content.challenge.questions) {
         if (question.options?.length) {
@@ -110,37 +148,35 @@ export class ContentService {
       }
     }
 
-    // 2. Soft delete de Questions
     if (content.challenge?.questions?.length) {
       await this.questionRepository.softRemove(content.challenge.questions);
     }
 
-    // 3. Soft delete de Challenge
     if (content.challenge) {
       await this.challengeRepository.softRemove(content.challenge);
     }
 
-    // 4. Soft delete de Task
     if (content.task) {
       await this.taskRepository.softRemove(content.task);
     }
 
-    // 5. Soft delete de Message
     if (content.message) {
       await this.messageRepository.softRemove(content.message);
     }
 
-    // 6. Soft delete de Files
     if (content.files?.length) {
       await this.fileRepository.softRemove(content.files);
     }
 
-    // 7. Soft delete de Content
     await this.contentRepository.softRemove(content);
   }
 
-  async reorder(items: { id: string; order: number }[]): Promise<void> {
+  async reorder(
+    items: { id: string; order: number }[],
+    senderId: string,
+  ): Promise<void> {
     for (const item of items) {
+      await this.verifyContentOwnership(item.id, senderId);
       await this.contentRepository.update(item.id, { order: item.order });
     }
   }

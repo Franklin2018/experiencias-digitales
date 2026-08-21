@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { File, FileType } from '../../domain/entities/file.entity';
 import { Content } from '../../../contents/domain/entities/content.entity';
+import { Experience } from '../../../experiences/domain/entities/experience.entity';
 import { CloudinaryService } from '../../infrastructure/services/cloudinary.service';
 
 const ALLOWED_MIME_TYPES = [
@@ -39,30 +40,76 @@ export class FileService {
     private readonly fileRepository: Repository<File>,
     @InjectRepository(Content)
     private readonly contentRepository: Repository<Content>,
+    @InjectRepository(Experience)
+    private readonly experienceRepository: Repository<Experience>,
     private readonly cloudinaryService: CloudinaryService,
   ) {}
 
-  async upload(file: Express.Multer.File, contentId: string): Promise<File> {
+  // ============================================================
+  // HELPERS DE OWNERSHIP
+  // ============================================================
+  private async verifyContentOwnership(
+    contentId: string,
+    senderId: string,
+  ): Promise<Content> {
+    const content = await this.contentRepository.findOne({
+      where: { id: contentId, deletedAt: null },
+      relations: ['experience'],
+    });
+
+    if (!content) {
+      throw new NotFoundException('Contenido no encontrado');
+    }
+
+    if (!content.experience || content.experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para este contenido');
+    }
+
+    return content;
+  }
+
+  private async verifyFileOwnership(
+    fileId: string,
+    senderId: string,
+  ): Promise<File> {
+    const file = await this.fileRepository.findOne({
+      where: { id: fileId, deletedAt: null },
+      relations: ['content', 'content.experience'],
+    });
+
+    if (!file) {
+      throw new NotFoundException('Archivo no encontrado');
+    }
+
+    if (!file.content?.experience || file.content.experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para este archivo');
+    }
+
+    return file;
+  }
+
+  // ============================================================
+  // CRUD
+  // ============================================================
+  async upload(
+    file: Express.Multer.File,
+    contentId: string,
+    senderId: string,
+  ): Promise<File> {
     if (!ALLOWED_MIME_TYPES.includes(file.mimetype)) {
       throw new BadRequestException(`Tipo de archivo no permitido: ${file.mimetype}`);
     }
 
     const fileType = this.mapMimeTypeToFileType(file.mimetype);
-
     const sizeLimit = FILE_SIZE_LIMITS[fileType];
+
     if (file.size > sizeLimit) {
       throw new BadRequestException(
         `El archivo excede el límite de ${sizeLimit / (1024 * 1024)}MB para archivos de tipo ${fileType}`,
       );
     }
 
-    const content = await this.contentRepository.findOne({
-      where: { id: contentId, deletedAt: null },
-    });
-    if (!content) {
-      throw new NotFoundException('Contenido no encontrado');
-    }
-
+    await this.verifyContentOwnership(contentId, senderId);
     await this.validateTypeLimit(contentId, fileType);
 
     const uploadResult = await this.cloudinaryService.uploadFile(file);
@@ -76,47 +123,43 @@ export class FileService {
       url: uploadResult.secure_url,
       order: 0,
       contentId,
-      content: { id: contentId } as Content,  
+      content: { id: contentId } as Content,
     });
 
     return this.fileRepository.save(fileEntity);
   }
 
-  async findAll(contentId?: string): Promise<File[]> {
-    const where: any = { deletedAt: null };
-    if (contentId) {
-      where.contentId = contentId;
-    }
+  async findAll(contentId: string, senderId: string): Promise<File[]> {
+    await this.verifyContentOwnership(contentId, senderId);
+
     return this.fileRepository.find({
-      where,
+      where: { contentId, deletedAt: null },
       order: { order: 'ASC' },
     });
   }
 
-  async findOne(id: string): Promise<File> {
-    const file = await this.fileRepository.findOne({
-      where: { id, deletedAt: null },
-    });
-    if (!file) {
-      throw new NotFoundException('Archivo no encontrado');
-    }
-    return file;
+  async findOne(id: string, senderId: string): Promise<File> {
+    return this.verifyFileOwnership(id, senderId);
   }
 
-  async remove(id: string): Promise<void> {
-    const file = await this.findOne(id);
+  async remove(id: string, senderId: string): Promise<void> {
+    const file = await this.verifyFileOwnership(id, senderId);
 
     try {
       await this.cloudinaryService.deleteFile(file.physicalName);
     } catch (err) {
-      console.warn('No se pudo eliminar de Cloudinary:');
+      console.warn('No se pudo eliminar de Cloudinar');
     }
 
     await this.fileRepository.softDelete(id);
   }
 
-  async reorder(items: { id: string; order: number }[]): Promise<void> {
+  async reorder(
+    items: { id: string; order: number }[],
+    senderId: string,
+  ): Promise<void> {
     for (const item of items) {
+      await this.verifyFileOwnership(item.id, senderId);
       await this.fileRepository.update(item.id, { order: item.order });
     }
   }

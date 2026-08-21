@@ -3,6 +3,7 @@ import {
   NotFoundException,
   BadRequestException,
   ConflictException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -10,7 +11,6 @@ import { Experience, ExperienceStatus } from '../../domain/entities/experience.e
 import { ExperienceRecipient } from '../../domain/entities/experience-recipient.entity';
 import { CreateExperienceDto } from '../../application/dto/create-experience.dto';
 import { UpdateExperienceDto } from '../../application/dto/update-experience.dto';
-import { SenderService } from '../../../senders/application/services/sender.service';
 import { RecipientService } from '../../../recipients/application/services/recipient.service';
 import { QueryFailedError } from 'typeorm';
 
@@ -21,16 +21,26 @@ export class ExperienceService {
     private readonly experienceRepository: Repository<Experience>,
     @InjectRepository(ExperienceRecipient)
     private readonly experienceRecipientRepository: Repository<ExperienceRecipient>,
-    private readonly senderService: SenderService,
     private readonly recipientService: RecipientService,
   ) {}
 
-  async create(createExperienceDto: CreateExperienceDto): Promise<Experience> {
-    // Validar que el remitente existe
-    await this.senderService.findOne(createExperienceDto.senderId);
+  // ============================================================
+  // CREATE
+  // ============================================================
+  async create(
+    createExperienceDto: CreateExperienceDto,
+    senderId: string,
+  ): Promise<Experience> {
+    // Validar que el destinatario existe Y pertenece al sender autenticado
+    await this.recipientService.validateOwnership(
+      createExperienceDto.recipientId,
+      senderId,
+    );
 
-    // Validar que el destinatario existe
-    await this.recipientService.findOne(createExperienceDto.recipientId);
+    // Validación de respaldo: fecha del evento no puede ser anterior a hoy
+    if (createExperienceDto.eventDate) {
+      this.validateEventDate(createExperienceDto.eventDate);
+    }
 
     // Generar slug automáticamente si no se proporciona
     let slug = createExperienceDto.slug;
@@ -46,9 +56,9 @@ export class ExperienceService {
 
     if (existingSlug) {
       throw new ConflictException(
-      'La dirección URL elegida ya fue utilizada anteriormente. Por favor selecciona otra dirección.'
-    );
-}
+        'La dirección URL elegida ya fue utilizada anteriormente. Por favor selecciona otra dirección.',
+      );
+    }
 
     const experience = this.experienceRepository.create({
       name: createExperienceDto.name,
@@ -56,24 +66,22 @@ export class ExperienceService {
       description: createExperienceDto.description || null,
       eventDate: createExperienceDto.eventDate ?? null,
       status: ExperienceStatus.DRAFT,
-      senderId: createExperienceDto.senderId,
+      senderId, // ← del token, no del DTO
     });
 
-       let savedExperience: Experience;
+    let savedExperience: Experience;
 
     try {
       savedExperience = await this.experienceRepository.save(experience);
     } catch (error) {
       if (error instanceof QueryFailedError) {
         const dbError = error.driverError as { code?: string };
-      
         if (dbError.code === 'ER_DUP_ENTRY') {
           throw new ConflictException(
-            'La dirección URL elegida ya fue utilizada anteriormente. Por favor selecciona otra dirección.'
+            'La dirección URL elegida ya fue utilizada anteriormente. Por favor selecciona otra dirección.',
           );
         }
       }
-    
       throw error;
     }
 
@@ -84,20 +92,24 @@ export class ExperienceService {
     });
     await this.experienceRecipientRepository.save(experienceRecipient);
 
-    return this.findOne(savedExperience.id);
+    return this.findOne(savedExperience.id, senderId);
   }
 
-    async findAll(): Promise<Experience[]> {
-  const experiences = await this.experienceRepository.find({
-    where: { deletedAt: null },
-    relations: ['sender', 'experienceRecipients', 'experienceRecipients.recipient'],
-    order: { createdAt: 'DESC' },
-  });
+  // ============================================================
+  // FIND ALL (filtrado por sender)
+  // ============================================================
+  async findAll(senderId: string): Promise<Experience[]> {
+    return this.experienceRepository.find({
+      where: { senderId, deletedAt: null },
+      relations: ['sender', 'experienceRecipients', 'experienceRecipients.recipient'],
+      order: { createdAt: 'DESC' },
+    });
+  }
 
-  return experiences;
-}
-
-  async findOne(id: string): Promise<Experience> {
+  // ============================================================
+  // FIND ONE (con verificación de ownership)
+  // ============================================================
+  async findOne(id: string, senderId: string): Promise<Experience> {
     const experience = await this.experienceRepository.findOne({
       where: { id, deletedAt: null },
       relations: ['sender', 'experienceRecipients', 'experienceRecipients.recipient'],
@@ -107,9 +119,16 @@ export class ExperienceService {
       throw new NotFoundException(`Experiencia con ID "${id}" no encontrada`);
     }
 
+    if (experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para acceder a esta experiencia');
+    }
+
     return experience;
   }
 
+  // ============================================================
+  // FIND BY SLUG (público, no requiere ownership)
+  // ============================================================
   async findBySlug(slug: string): Promise<Experience> {
     const experience = await this.experienceRepository.findOne({
       where: { slug, deletedAt: null },
@@ -123,102 +142,114 @@ export class ExperienceService {
     return experience;
   }
 
-  async update(id: string, updateExperienceDto: UpdateExperienceDto): Promise<Experience> {
-    const experience = await this.findOne(id);
+  // ============================================================
+  // UPDATE
+  // ============================================================
+  async update(
+    id: string,
+    updateExperienceDto: UpdateExperienceDto,
+    senderId: string,
+  ): Promise<Experience> {
+    const experience = await this.findOne(id, senderId);
 
     // No permitir modificar slug si la experiencia ya está publicada
     if (experience.status !== ExperienceStatus.DRAFT) {
-      throw new BadRequestException('No se puede modificar una experiencia que ya ha sido publicada');
+      throw new BadRequestException(
+        'No se puede modificar una experiencia que ya ha sido publicada',
+      );
     }
 
-    // Actualizar nombre
+    // Validación de respaldo: fecha del evento no puede ser anterior a hoy
+    if (updateExperienceDto.eventDate) {
+      this.validateEventDate(updateExperienceDto.eventDate);
+    }
+
     if (updateExperienceDto.name !== undefined) {
       experience.name = updateExperienceDto.name;
     }
 
-    // Actualizar descripción
     if (updateExperienceDto.description !== undefined) {
       experience.description = updateExperienceDto.description;
     }
 
-    // Actualizar fecha
     if (updateExperienceDto.eventDate !== undefined) {
       experience.eventDate = updateExperienceDto.eventDate || null;
     }
 
-    // Actualizar remitente
-    if (
-      updateExperienceDto.senderId !== undefined &&
-      updateExperienceDto.senderId !== experience.senderId
-    ) {
-        await this.senderService.findOne(updateExperienceDto.senderId);
+    await this.experienceRepository.save(experience);
 
-        experience.senderId = updateExperienceDto.senderId;
+    // Actualizar destinatario (con validación de ownership)
+    if (updateExperienceDto.recipientId !== undefined) {
+      await this.recipientService.validateOwnership(
+        updateExperienceDto.recipientId,
+        senderId,
+      );
 
-        // Evita que TypeORM priorice la relación cargada
-        await this.experienceRepository.update(id, {
-        senderId: updateExperienceDto.senderId,
-        });
+      const experienceRecipient = await this.experienceRecipientRepository.findOne({
+        where: { experienceId: experience.id },
+      });
+
+      if (experienceRecipient) {
+        experienceRecipient.recipientId = updateExperienceDto.recipientId;
+        await this.experienceRecipientRepository.save(experienceRecipient);
       }
-
-      await this.experienceRepository.save(experience);
-
-      // Actualizar destinatario
-      if (updateExperienceDto.recipientId !== undefined) {
-        await this.recipientService.findOne(updateExperienceDto.recipientId);
-      
-        const experienceRecipient = await this.experienceRecipientRepository.findOne({
-          where: { experienceId: experience.id },
-        });
-      
-        if (experienceRecipient) {
-          experienceRecipient.recipientId = updateExperienceDto.recipientId;
-          await this.experienceRecipientRepository.save(experienceRecipient);
-        }
-      }
-
-      return this.findOne(id);
-  }
-
-  async publish(id: string): Promise<Experience> {
-    const experience = await this.findOne(id);
-
-    if (experience.status !== ExperienceStatus.DRAFT) {
-      throw new BadRequestException('Solo las experiencias en estado "draft" pueden ser publicadas');
     }
 
-    // Validar que tenga al menos un contenido
-    const contentsCount = await this.experienceRepository
-      .createQueryBuilder('experience')
-      .leftJoin('experience.contents', 'content')
-      .where('experience.id = :id', { id })
-      .andWhere('content.deletedAt IS NULL')
-      .getCount();
+    return this.findOne(id, senderId);
+  }
 
-    // Para el MVP, permitimos publicar sin contenidos (el remitente los agrega después)
-    // En versiones futuras, descomentar la validación:
-    // if (contentsCount === 0) {
-    //   throw new BadRequestException('La experiencia debe tener al menos un contenido antes de publicarse');
-    // }
+  // ============================================================
+  // PUBLISH
+  // ============================================================
+  async publish(id: string, senderId: string): Promise<Experience> {
+    const experience = await this.findOne(id, senderId);
+
+    if (experience.status !== ExperienceStatus.DRAFT) {
+      throw new BadRequestException(
+        'Solo las experiencias en estado "draft" pueden ser publicadas',
+      );
+    }
 
     experience.status = ExperienceStatus.READY;
     return this.experienceRepository.save(experience);
   }
 
-  async remove(id: string): Promise<void> {
-    const experience = await this.findOne(id);
+  // ============================================================
+  // REMOVE
+  // ============================================================
+  async remove(id: string, senderId: string): Promise<void> {
+    const experience = await this.findOne(id, senderId);
     await this.experienceRepository.softRemove(experience);
   }
 
+  // ============================================================
+  // HELPERS
+  // ============================================================
   private generateSlug(name: string): string {
     const baseSlug = name
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '') // Eliminar acentos
-      .replace(/[^a-z0-9\s-]/g, '') // Eliminar caracteres especiales
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9\s-]/g, '')
       .trim()
-      .replace(/\s+/g, '-'); // Reemplazar espacios por guiones
+      .replace(/\s+/g, '-');
 
     return `${baseSlug}-${Date.now()}`;
+  }
+
+  private validateEventDate(eventDate: string): void {
+    const inputDate = new Date(eventDate + 'T00:00:00');
+    if (isNaN(inputDate.getTime())) {
+      throw new BadRequestException('La fecha del evento no es válida');
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    if (inputDate.getTime() < today.getTime()) {
+      throw new BadRequestException(
+        'La fecha del evento no puede ser anterior a hoy',
+      );
+    }
   }
 }

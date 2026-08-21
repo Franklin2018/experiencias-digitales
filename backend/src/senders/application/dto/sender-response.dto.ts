@@ -1,4 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
+import { SenderRole, SenderStatus } from '../../domain/entities/sender.entity';
 
 export class SenderResponseDto {
   @ApiProperty()
@@ -7,14 +8,20 @@ export class SenderResponseDto {
   @ApiProperty()
   name: string;
 
-  @ApiProperty({ nullable: true })
-  email: string | null;
+  @ApiProperty()
+  email: string;
 
   @ApiProperty({ nullable: true })
   phone: string | null;
 
   @ApiProperty({ nullable: true })
   whatsappNumber: string | null;
+
+  @ApiProperty({ enum: SenderRole })
+  role: SenderRole;
+
+  @ApiProperty({ enum: SenderStatus })
+  status: SenderStatus;
 
   @ApiProperty()
   createdAt: Date;

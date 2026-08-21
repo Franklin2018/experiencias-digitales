@@ -1,0 +1,145 @@
+<div class="admin-page">
+  <div class="admin-header">
+    <h1>⚙️ Administración de usuarios</h1>
+    <p class="subtitle">Gestiona las cuentas de la plataforma</p>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-bar">
+    <div class="search-box">
+      <input
+        type="text"
+        [(ngModel)]="searchQuery"
+        (keyup.enter)="onSearch()"
+        placeholder="Buscar por nombre o email..."
+      />
+      <button class="btn-search" (click)="onSearch()">🔍</button>
+    </div>
+
+    <select [(ngModel)]="statusFilter" (change)="onSearch()">
+      <option value="">Todos los estados</option>
+      <option value="PENDING">Pendiente</option>
+      <option value="ACTIVE">Activo</option>
+      <option value="BLOCKED">Bloqueado</option>
+    </select>
+
+    <select [(ngModel)]="roleFilter" (change)="onSearch()">
+      <option value="">Todos los roles</option>
+      <option value="SENDER">Remitente</option>
+      <option value="ADMIN">Administrador</option>
+    </select>
+
+    <button class="btn-clear" (click)="clearFilters()">Limpiar filtros</button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading()" class="loading-state">
+    <div class="spinner"></div>
+    <p>Cargando usuarios...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error()" class="alert error">{{ error() }}</div>
+
+  <!-- Tabla -->
+  <div class="table-wrapper" *ngIf="!loading() && !error()">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Registro</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let sender of senders()">
+          <td class="cell-name">{{ sender.name }}</td>
+          <td class="cell-email">{{ sender.email }}</td>
+          <td>
+            <span class="badge role" [class.admin]="sender.role === 'ADMIN'">
+              {{ getRoleLabel(sender.role) }}
+            </span>
+          </td>
+          <td>
+            <span class="badge status" [class]="getStatusClass(sender.status)">
+              {{ getStatusLabel(sender.status) }}
+            </span>
+          </td>
+          <td class="cell-date">{{ sender.createdAt | date:'dd MMM yyyy' }}</td>
+          <td class="cell-actions">
+            <button
+              *ngIf="sender.status !== 'ACTIVE'"
+              class="btn-action activate"
+              (click)="onActivate(sender)"
+              [disabled]="processingId() === sender.id"
+              title="Activar">
+              ✅
+            </button>
+
+            <button
+              *ngIf="sender.status !== 'BLOCKED'"
+              class="btn-action block"
+              (click)="onBlock(sender)"
+              [disabled]="processingId() === sender.id"
+              title="Bloquear">
+              🚫
+            </button>
+
+            <button
+              class="btn-action role"
+              (click)="onChangeRole(sender)"
+              [disabled]="processingId() === sender.id"
+              title="Cambiar rol">
+              🔄
+            </button>
+
+            <button
+              class="btn-action delete"
+              (click)="onDelete(sender)"
+              [disabled]="processingId() === sender.id"
+              title="Eliminar">
+              🗑
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- Empty state -->
+    <div *ngIf="senders().length === 0" class="empty-state">
+      <p>No se encontraron usuarios con los filtros aplicados.</p>
+    </div>
+  </div>
+
+  <!-- Paginación -->
+  <div class="pagination" *ngIf="totalPages() > 1 && !loading()">
+    <button
+      class="btn-page"
+      [disabled]="currentPage() === 1"
+      (click)="onPageChange(currentPage() - 1)">
+      ← Anterior
+    </button>
+
+    <span class="page-info">Página {{ currentPage() }} de {{ totalPages() }} ({{ total() }} total)</span>
+
+    <button
+      class="btn-page"
+      [disabled]="currentPage() === totalPages()"
+      (click)="onPageChange(currentPage() + 1)">
+      Siguiente →
+    </button>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<app-confirm-dialog
+  [visible]="dialogVisible()"
+  [title]="dialogTitle()"
+  [message]="dialogMessage()"
+  [confirmText]="dialogConfirmText()"
+  (confirm)="onDialogConfirm()"
+  (cancel)="onDialogCancel()">
+</app-confirm-dialog>

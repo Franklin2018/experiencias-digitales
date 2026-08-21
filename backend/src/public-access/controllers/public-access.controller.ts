@@ -8,11 +8,13 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse } from '@nestjs/swagger';
+import { Public } from '../../auth/decorators/public.decorator';
 import { PublicAccessService } from '../application/services/public-access.service';
 import { ShareService } from '../../share/application/services/share.service';
 import { ResolveChallengeDto } from '../application/dto/resolve-challenge.dto';
 
 @ApiTags('Public Access')
+@Public()
 @Controller('public')
 export class PublicAccessController {
   constructor(

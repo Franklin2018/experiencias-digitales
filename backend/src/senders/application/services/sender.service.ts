@@ -36,6 +36,12 @@ export class SenderService {
     return sender;
   }
 
+  async findByEmail(email: string): Promise<Sender | null> {
+    return this.senderRepository.findOne({
+      where: { email: email.toLowerCase().trim() },
+    });
+  }
+
   async update(id: string, updateSenderDto: UpdateSenderDto): Promise<Sender> {
     const sender = await this.findOne(id);
     Object.assign(sender, updateSenderDto);

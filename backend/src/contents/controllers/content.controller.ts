@@ -6,14 +6,18 @@ import {
   ApiParam,
   ApiQuery,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { ContentService } from '../application/services/content.service';
 import { CreateContentDto } from '../application/dto/create-content.dto';
 import { UpdateContentDto } from '../application/dto/update-content.dto';
 import { ContentResponseDto } from '../application/dto/content-response.dto';
 import { ReorderContentItemDto } from '../application/dto/reorder-content.dto';
+import { CurrentSender } from 'src/auth/decorators/current-sender.decorator';
+import { Sender } from '@senders/domain/entities/sender.entity';
 
 @ApiTags('Contents')
+@ApiBearerAuth()
 @Controller('contents')
 export class ContentController {
   constructor(private readonly contentService: ContentService) {}
@@ -24,8 +28,8 @@ export class ContentController {
   @ApiResponse({ status: 201, description: 'Contenido creado exitosamente.', type: ContentResponseDto })
   @ApiResponse({ status: 400, description: 'Datos de entrada inválidos.' })
   @ApiResponse({ status: 404, description: 'Experiencia no encontrada.' })
-  async create(@Body() dto: CreateContentDto) {
-    const data = await this.contentService.create(dto);
+  async create(@Body() dto: CreateContentDto, @CurrentSender() sender: Sender,) {
+    const data = await this.contentService.create(dto,  sender.id);
     return { data };
   }
 
@@ -33,8 +37,8 @@ export class ContentController {
   @ApiOperation({ summary: 'Listar contenidos', description: 'Obtiene todos los contenidos. Se puede filtrar por experienceId.' })
   @ApiQuery({ name: 'experienceId', required: false, description: 'ID de la experiencia para filtrar contenidos', example: '550e8400-e29b-41d4-a716-446655440000' })
   @ApiResponse({ status: 200, description: 'Lista de contenidos.', type: [ContentResponseDto] })
-  async findAll(@Query('experienceId') experienceId?: string) {
-    const data = await this.contentService.findAll(experienceId);
+  async findAll(@Query('experienceId') experienceId: string, @CurrentSender() sender: Sender,) {
+    const data = await this.contentService.findAll(experienceId, sender.id);
     return { data };
   }
 
@@ -43,8 +47,8 @@ export class ContentController {
   @ApiParam({ name: 'id', description: 'ID del contenido', example: '550e8400-e29b-41d4-a716-446655440001' })
   @ApiResponse({ status: 200, description: 'Contenido encontrado.', type: ContentResponseDto })
   @ApiResponse({ status: 404, description: 'Contenido no encontrado.' })
-  async findOne(@Param('id') id: string) {
-    const data = await this.contentService.findOne(id);
+  async findOne(@Param('id') id: string, @CurrentSender() sender: Sender,) {
+    const data = await this.contentService.findOne(id, sender.id);
     return { data };
   }
 
@@ -54,8 +58,8 @@ export class ContentController {
   @ApiBody({ type: UpdateContentDto })
   @ApiResponse({ status: 200, description: 'Contenido actualizado.', type: ContentResponseDto })
   @ApiResponse({ status: 404, description: 'Contenido no encontrado.' })
-  async update(@Param('id') id: string, @Body() dto: UpdateContentDto) {
-    const data = await this.contentService.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: UpdateContentDto, @CurrentSender() sender: Sender,) {
+    const data = await this.contentService.update(id, dto, sender.id);
     return { data };
   }
 
@@ -65,8 +69,8 @@ export class ContentController {
   @ApiBody({ type: UpdateContentDto })
   @ApiResponse({ status: 200, description: 'Contenido actualizado.', type: ContentResponseDto })
   @ApiResponse({ status: 404, description: 'Contenido no encontrado.' })
-  async partialUpdate(@Param('id') id: string, @Body() dto: UpdateContentDto) {
-    const data = await this.contentService.update(id, dto);
+  async partialUpdate(@Param('id') id: string, @Body() dto: UpdateContentDto,  @CurrentSender() sender: Sender,) {
+    const data = await this.contentService.update(id, dto, sender.id);
     return { data };
   }
 
@@ -76,16 +80,16 @@ export class ContentController {
   @ApiParam({ name: 'id', description: 'ID del contenido', example: '550e8400-e29b-41d4-a716-446655440001' })
   @ApiResponse({ status: 204, description: 'Contenido eliminado.' })
   @ApiResponse({ status: 404, description: 'Contenido no encontrado.' })
-  async remove(@Param('id') id: string) {
-    await this.contentService.remove(id);
+  async remove(@Param('id') id: string,  @CurrentSender() sender: Sender,) {
+    await this.contentService.remove(id, sender.id);
   }
 
   @Patch('reorder')
   @ApiOperation({ summary: 'Reordenar contenidos', description: 'Actualiza el campo order de múltiples contenidos en una sola petición.' })
   @ApiBody({ type: [ReorderContentItemDto], description: 'Array de objetos con id y nuevo order' })
   @ApiResponse({ status: 200, description: 'Contenidos reordenados.' })
-  async reorder(@Body() items: ReorderContentItemDto[]) {
-    await this.contentService.reorder(items);
-    return { data: true };
+  async reorder(@Body() items: ReorderContentItemDto[], @CurrentSender() sender: Sender,) {
+    await this.contentService.reorder(items, sender.id);
+    return { data: true, message: 'Contenidos reordenados'};
   }
 }

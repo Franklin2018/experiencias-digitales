@@ -5,19 +5,34 @@ import { ConfigService } from '@nestjs/config';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import compression from 'compression';
+import cookieParser from 'cookie-parser';
 import { AppModule } from './app.module';
+import { GlobalExceptionFilter } from './core/filters/global-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
 
+  // Filtro global de excepciones (seguridad: no filtrar stack traces ni internals en producción)
+  app.useGlobalFilters(new GlobalExceptionFilter());
+
+  // Cookie parser (necesario para leer cookies httpOnly)
+  app.use(cookieParser());
+
   // Seguridad
   app.use(helmet());
   app.use(compression());
 
-  // CORS
+  // CORS - origen explícito, nunca '*'
+  const corsOrigin = configService.get<string>('FRONTEND_URL');
+  const allowedOrigin = corsOrigin || (process.env.NODE_ENV === 'development' ? 'http://localhost:4200' : undefined);
+
+  if (!allowedOrigin) {
+    throw new Error('FRONTEND_URL must be defined in production');
+  }
+
   app.enableCors({
-    origin: configService.get('CORS_ORIGIN') || '*',
+    origin: allowedOrigin,
     credentials: true,
   });
 
@@ -26,9 +41,8 @@ async function bootstrap() {
     type: VersioningType.URI,
     defaultVersion: '1',
   });
-  
-  // Prefijo global (sin slash inicial para evitar conflictos)
-  // Excluir rutas de compartir que deben servirse sin prefijo API
+
+  // Prefijo global
   const apiPrefix = configService.get('API_PREFIX') || 'api';
   app.setGlobalPrefix(apiPrefix, {
     exclude: [
@@ -57,7 +71,6 @@ async function bootstrap() {
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);
-  // Montar Swagger en /api/docs para que respete el prefijo global
   SwaggerModule.setup(apiPrefix + '/docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,

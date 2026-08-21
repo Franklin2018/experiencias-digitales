@@ -15,6 +15,9 @@ export class ExperienceCompletedListener {
 
   @OnEvent('experience.completed')
   async handle(event: ExperienceCompletedEvent) {
+    // El servicio NotificationService.create() deriva automáticamente
+    // el senderId desde la Experience asociada (experience.senderId).
+    // No es necesario pasar senderId explícitamente desde el listener.
     await this.notificationService.create({
       eventSource: 'experience.completed',
       channel: 'push' as any,

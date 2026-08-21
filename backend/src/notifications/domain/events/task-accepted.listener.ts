@@ -33,6 +33,9 @@ export class TaskAcceptedListener {
     const contentName = content.name || event.contentId;
     const message = `Reto aceptado - Contenido: ${contentName}`;
 
+    // El servicio NotificationService.create() deriva automáticamente
+    // el senderId desde la Experience asociada (experience.senderId).
+    // No es necesario pasar senderId explícitamente desde el listener.
     await this.notificationService.create({
       eventSource: 'task.accepted',
       channel: 'push' as any,

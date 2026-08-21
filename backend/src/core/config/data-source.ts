@@ -15,6 +15,8 @@ import { File } from '../../files/domain/entities/file.entity';
 import { Task } from '../../tasks/domain/entities/task.entity';
 import { Notification } from '../../notifications/domain/entities/notification.entity';
 import { SharedPublication } from '../../share/domain/entities/shared-publication.entity';
+import { QrCode } from '../../qr-codes/domain/entities/qr-code.entity';
+import { RefreshToken } from '../../auth/domain/entities/refresh-token.entity';
 
 // Cargar variables de entorno
 dotenv.config({ path: `.env.${process.env.NODE_ENV || 'development'}` });
@@ -40,6 +42,8 @@ export const AppDataSource = new DataSource({
     Task,
     Notification,
     SharedPublication,
+    QrCode,
+    RefreshToken,
   ],
   synchronize: false,
   logging: process.env.DB_LOGGING === 'true',

@@ -3,9 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { ExperienceService } from '../../services/experience.service';
-import { SenderService } from '../../../senders/services/sender.service';
 import { RecipientService } from '../../../recipients/services/recipient.service';
-import { finalize } from 'rxjs/operators';
+import { AuthService } from '../../../auth/services/auth.service';
 
 @Component({
   selector: 'app-experience-form',
@@ -72,28 +71,22 @@ import { finalize } from 'rxjs/operators';
             type="date"
             [(ngModel)]="formData.eventDate"
             name="eventDate"
+            [min]="minDate"
             class="form-control"
           />
+          <small class="form-text">La fecha debe ser hoy o una fecha futura</small>
         </div>
 
         <div class="form-row">
           <div class="form-group">
-            <label for="senderId">Remitente *</label>
-            <select
-              id="senderId"
-              [(ngModel)]="formData.senderId"
-              name="senderId"
-              required
+            <label>Remitente</label>
+            <input
+              type="text"
               class="form-control"
-            >
-              <option value="">Selecciona un remitente</option>
-              <option *ngFor="let sender of senders()" [value]="sender.id">
-                {{ sender.name }}
-              </option>
-            </select>
-            <small class="form-text">
-              <a routerLink="/panel/sender">+ Crear nuevo remitente</a>
-            </small>
+              [value]="currentSender()?.name"
+              disabled
+            />
+            <small class="form-text">{{ currentSender()?.email }}</small>
           </div>
 
           <div class="form-group">
@@ -160,19 +153,20 @@ import { finalize } from 'rxjs/operators';
 })
 export class ExperienceFormComponent implements OnInit {
   private readonly experienceService = inject(ExperienceService);
-  private readonly senderService = inject(SenderService);
   private readonly recipientService = inject(RecipientService);
+  private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
-  senders = this.senderService.senders;
   recipients = this.recipientService.recipients;
   loading = this.experienceService.loading;
   error = this.experienceService.error;
+  currentSender = this.authService.currentSender;
 
   isEdit = false;
   experienceId = '';
   baseUrl = window.location.origin;
+  minDate = this.getTodayString();
 
   formData = {
     name: '',
@@ -184,15 +178,28 @@ export class ExperienceFormComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.senderService.loadSenders();
     this.recipientService.loadRecipients();
+
+    // Prellenar remitente con el sender autenticado
+    const sender = this.authService.currentSender();
+    if (sender) {
+      this.formData.senderId = sender.id;
+    }
 
     this.experienceId = this.route.snapshot.paramMap.get('id') || '';
     this.isEdit = !!this.experienceId && this.experienceId !== 'new';
-    
+
     if (this.isEdit) {
       this.loadExperience();
     }
+  }
+
+  private getTodayString(): string {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const day = String(today.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
   }
 
   private loadExperience(): void {

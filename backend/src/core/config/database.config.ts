@@ -17,6 +17,7 @@ import { Task } from '../../tasks/domain/entities/task.entity';
 import { Notification } from '../../notifications/domain/entities/notification.entity';
 import { QrCode } from 'src/qr-codes/domain/entities/qr-code.entity';
 import { SharedPublication } from '../../share/domain/entities/shared-publication.entity';
+import { RefreshToken } from '../../auth/domain/entities/refresh-token.entity';
 
 @Injectable()
 export class DatabaseConfig implements TypeOrmOptionsFactory {
@@ -45,8 +46,9 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
         Notification,
         QrCode,
         SharedPublication,
+        RefreshToken,
       ],
-      synchronize: false,
+      synchronize: this.configService.get<string>('DB_SYNCHRONIZE') === 'true',
       logging: this.configService.get<boolean>('DB_LOGGING') || false,
       migrations: [__dirname + '/migrations/*{.ts,.js}'],
       migrationsRun: false,

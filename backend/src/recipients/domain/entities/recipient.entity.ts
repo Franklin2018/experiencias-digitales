@@ -6,8 +6,11 @@ import {
   UpdateDateColumn,
   DeleteDateColumn,
   OneToMany,
+  ManyToOne,
+  JoinColumn,
 } from 'typeorm';
 import { ExperienceRecipient } from '../../../experiences/domain/entities/experience-recipient.entity';
+import { Sender } from '../../../senders/domain/entities/sender.entity';
 
 @Entity('recipient')
 export class Recipient {
@@ -25,6 +28,13 @@ export class Recipient {
 
   @Column({ type: 'date', nullable: true })
   birthday: Date | null;
+
+  @ManyToOne(() => Sender, (sender) => sender.recipients)
+  @JoinColumn({ name: 'sender_id' })
+  sender: Sender;
+
+  @Column({ name: 'sender_id', type: 'uuid', nullable: false })
+  senderId: string;
 
   @OneToMany(() => ExperienceRecipient, (er) => er.recipient)
   experienceRecipients: ExperienceRecipient[];

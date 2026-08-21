@@ -6,7 +6,8 @@ export const baseUrlInterceptor: HttpInterceptorFn = (req, next) => {
 
   if (!req.url.startsWith('http')) {
     req = req.clone({
-      url: `${apiUrl}${req.url}`
+      url: `${apiUrl}${req.url}`,
+      withCredentials: true
     });
   }
 

@@ -8,12 +8,16 @@ import {
   ApiQuery,
   ApiConsumes,
   ApiBody,
+  ApiBearerAuth,
 } from '@nestjs/swagger';
 import { FileService } from '../application/services/file.service';
 import { FileResponseDto } from '../application/dto/file-response.dto';
 import { ReorderFileItemDto } from '../application/dto/reorder-file.dto';
+import { CurrentSender } from '../../auth/decorators/current-sender.decorator';
+import { Sender } from '../../senders/domain/entities/sender.entity';
 
 @ApiTags('Files')
+@ApiBearerAuth()
 @Controller('files')
 export class FileController {
   constructor(private readonly fileService: FileService) {}
@@ -49,6 +53,7 @@ export class FileController {
   async upload(
     @UploadedFile() file: Express.Multer.File,
     @Body('contentId') contentId: string,
+    @CurrentSender() sender: Sender,
   ) {
     if (!file) {
       throw new BadRequestException('No se ha proporcionado ningún archivo');
@@ -56,7 +61,7 @@ export class FileController {
     if (!contentId) {
       throw new BadRequestException('contentId es requerido');
     }
-    const data = await this.fileService.upload(file, contentId);
+    const data = await this.fileService.upload(file, contentId, sender.id);
     return { data };
   }
 
@@ -64,8 +69,8 @@ export class FileController {
   @ApiOperation({ summary: 'Listar archivos', description: 'Obtiene todos los archivos. Se puede filtrar por contentId.' })
   @ApiQuery({ name: 'contentId', required: false, description: 'ID del contenido para filtrar archivos', example: '550e8400-e29b-41d4-a716-446655440001' })
   @ApiResponse({ status: 200, description: 'Lista de archivos.', type: [FileResponseDto] })
-  async findAll(@Query('contentId') contentId?: string) {
-    const data = await this.fileService.findAll(contentId);
+  async findAll(@Query('contentId') contentId: string,  @CurrentSender() sender: Sender,) {
+    const data = await this.fileService.findAll(contentId, sender.id);
     return { data };
   }
 
@@ -74,8 +79,8 @@ export class FileController {
   @ApiParam({ name: 'id', description: 'ID del archivo', example: '550e8400-e29b-41d4-a716-446655440002' })
   @ApiResponse({ status: 200, description: 'Archivo encontrado.', type: FileResponseDto })
   @ApiResponse({ status: 404, description: 'Archivo no encontrado.' })
-  async findOne(@Param('id') id: string) {
-    const data = await this.fileService.findOne(id);
+  async findOne(@Param('id') id: string, @CurrentSender() sender: Sender,) {
+    const data = await this.fileService.findOne(id, sender.id);
     return { data };
   }
 
@@ -85,16 +90,16 @@ export class FileController {
   @ApiParam({ name: 'id', description: 'ID del archivo', example: '550e8400-e29b-41d4-a716-446655440002' })
   @ApiResponse({ status: 204, description: 'Archivo eliminado.' })
   @ApiResponse({ status: 404, description: 'Archivo no encontrado.' })
-  async remove(@Param('id') id: string) {
-    await this.fileService.remove(id);
+  async remove(@Param('id') id: string,  @CurrentSender() sender: Sender,) {
+    await this.fileService.remove(id, sender.id);
   }
 
   @Patch('reorder')
   @ApiOperation({ summary: 'Reordenar archivos', description: 'Actualiza el campo order de múltiples archivos en una sola petición.' })
   @ApiBody({ type: [ReorderFileItemDto], description: 'Array de objetos con id y nuevo order' })
   @ApiResponse({ status: 200, description: 'Archivos reordenados.' })
-  async reorder(@Body() items: ReorderFileItemDto[]) {
-    await this.fileService.reorder(items);
+  async reorder(@Body() items: ReorderFileItemDto[], @CurrentSender() sender: Sender,) {
+    await this.fileService.reorder(items, sender.id);
     return { data: true };
   }
 }

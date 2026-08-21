@@ -15,7 +15,20 @@ export class NotificationService {
   error = signal<string | null>(null);
 
   constructor(private readonly http: HttpClient) {
+    // Carga inicial al instanciar el servicio (primera sesión)
     this.loadNotifications();
+  }
+
+  /**
+   * Limpia completamente el estado de notificaciones.
+   * Debe llamarse en el logout para evitar que el siguiente usuario
+   * vea datos residuales del anterior.
+   */
+  clear(): void {
+    this.notifications.set([]);
+    this.unreadCount.set(0);
+    this.loading.set(false);
+    this.error.set(null);
   }
 
   loadNotifications(experienceId?: string): void {

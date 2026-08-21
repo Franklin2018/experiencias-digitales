@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -18,7 +18,18 @@ export class NotificationService {
     private readonly experienceRepository: Repository<Experience>,
   ) {}
 
-  async create(dto: CreateNotificationDto & { contentId?: string }): Promise<Notification> {
+  /**
+   * Crea una notificación.
+   *
+   * @param dto - Datos de la notificación.
+   * @param senderId - ID del sender autenticado (desde controller).
+   *                    Si se omite (listeners de dominio), se deriva automáticamente
+   *                    del sender asociado a la experiencia.
+   */
+  async create(
+    dto: CreateNotificationDto & { contentId?: string },
+    senderId?: string,
+  ): Promise<Notification> {
     const experience = await this.experienceRepository.findOne({
       where: { id: dto.experienceId, deletedAt: null },
     });
@@ -26,9 +37,23 @@ export class NotificationService {
       throw new NotFoundException('Experiencia no encontrada');
     }
 
+    // Derivar el senderId desde la experiencia (fuente única de verdad)
+    const derivedSenderId = experience.senderId;
+
+    // Si se invoca desde el controller REST, validar que la experiencia pertenece
+    // al usuario autenticado
+    if (senderId && senderId !== derivedSenderId) {
+      throw new ForbiddenException(
+        'No tienes permiso para crear notificaciones en esta experiencia',
+      );
+    }
+
+    const finalSenderId = senderId || derivedSenderId;
+
     // Prevenir duplicados: verificar si ya existe una notificación para esta
     // experiencia con el mismo eventSource (y contentId cuando aplica)
     const whereDuplicate: any = {
+      senderId: finalSenderId,
       experience: { id: dto.experienceId },
       eventSource: dto.eventSource,
       deletedAt: null,
@@ -51,6 +76,7 @@ export class NotificationService {
       status: NotificationStatus.PENDING,
       message: dto.message,
       experience: { id: dto.experienceId },
+      senderId: finalSenderId,
       contentId: dto.contentId || null,
       isRead: false,
     });
@@ -58,10 +84,21 @@ export class NotificationService {
     return this.notificationRepository.save(notification);
   }
 
-  async findAll(experienceId?: string, isRead?: boolean): Promise<Notification[]> {
-    const where: any = { deletedAt: null };
+  /**
+   * Lista las notificaciones del sender autenticado.
+   *
+   * @param senderId - ID del sender autenticado (obligatorio).
+   * @param experienceId - Filtrar por experiencia (opcional).
+   * @param isRead - Filtrar por estado de lectura (opcional).
+   */
+  async findAll(
+    senderId: string,
+    experienceId?: string,
+    isRead?: boolean,
+  ): Promise<Notification[]> {
+    const where: any = { deletedAt: null, senderId };
     if (experienceId) {
-      where.experience = { id: experienceId };
+      where.experienceId = experienceId;
     }
     if (isRead !== undefined) {
       where.isRead = isRead;
@@ -73,9 +110,15 @@ export class NotificationService {
     });
   }
 
-  async findOne(id: string): Promise<Notification> {
+  /**
+   * Obtiene una notificación específica validando propiedad.
+   *
+   * @param id - ID de la notificación.
+   * @param senderId - ID del sender autenticado (obligatorio).
+   */
+  async findOne(id: string, senderId: string): Promise<Notification> {
     const notification = await this.notificationRepository.findOne({
-      where: { id, deletedAt: null },
+      where: { id, deletedAt: null, senderId },
       loadRelationIds: true,
     });
     if (!notification) {
@@ -84,14 +127,26 @@ export class NotificationService {
     return notification;
   }
 
-  async markAsRead(id: string): Promise<Notification> {
-    const notification = await this.findOne(id);
+  /**
+   * Marca una notificación como leída validando propiedad.
+   *
+   * @param id - ID de la notificación.
+   * @param senderId - ID del sender autenticado (obligatorio).
+   */
+  async markAsRead(id: string, senderId: string): Promise<Notification> {
+    const notification = await this.findOne(id, senderId);
     notification.isRead = true;
     return this.notificationRepository.save(notification);
   }
 
-  async remove(id: string): Promise<void> {
-    const notification = await this.findOne(id);
+  /**
+   * Elimina (soft delete) una notificación validando propiedad.
+   *
+   * @param id - ID de la notificación.
+   * @param senderId - ID del sender autenticado (obligatorio).
+   */
+  async remove(id: string, senderId: string): Promise<void> {
+    const notification = await this.findOne(id, senderId);
     await this.notificationRepository.softRemove(notification);
   }
 }
