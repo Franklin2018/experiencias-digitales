@@ -45,9 +45,5 @@ lerna-debug.log*
 *.swo
 *~
 
-# TypeORM
-/src/core/config/migrations/*.ts
-!src/core/config/migrations/.gitkeep
-
 # TypeScript build information
 *.tsbuildinfo
