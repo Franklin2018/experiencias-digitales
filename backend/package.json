@@ -25,7 +25,8 @@
     "migration:create": "npm run typeorm -- migration:create",
     "schema:sync": "npm run typeorm -- schema:sync -d src/core/config/data-source.ts",
     "schema:drop": "npm run typeorm -- schema:drop -d src/core/config/data-source.ts",
-    "seed:dev": "ts-node src/core/config/seeds/sender-dev.seed.ts"
+    "seed:dev": "ts-node src/core/config/seeds/sender-dev.seed.ts",
+    "seed:prod": "ts-node src/core/config/seeds/admin-prod.seed.ts"
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.0.5",
