@@ -62,6 +62,7 @@ import { NgIf } from '@angular/common';
       display: flex;
       gap: 0.75rem;
       justify-content: flex-end;
+      flex-wrap: wrap;
     }
     button {
       padding: 0.5rem 1rem;
@@ -78,6 +79,20 @@ import { NgIf } from '@angular/common';
     .btn-primary {
       background: var(--color-primary);
       color: white;
+    }
+
+    @media (max-width: 640px) {
+      .dialog {
+        padding: 1.25rem;
+      }
+
+      .dialog-actions {
+        justify-content: stretch;
+      }
+
+      .dialog-actions button {
+        flex: 1 1 auto;
+      }
     }
   `]
 })

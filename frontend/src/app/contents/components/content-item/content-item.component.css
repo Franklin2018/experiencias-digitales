@@ -16,6 +16,8 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .content-info {
@@ -49,6 +51,9 @@
   font-size: 1.05rem;
   font-weight: 700;
   color: #374151;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .content-meta {
@@ -108,6 +113,7 @@
   display: flex;
   gap: 0.35rem;
   flex-shrink: 0;
+  flex-wrap: wrap;
 }
 
 .action-btn {
@@ -171,6 +177,7 @@
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid #f0f0f0;
+  flex-wrap: wrap;
 }
 
 .config-btn {

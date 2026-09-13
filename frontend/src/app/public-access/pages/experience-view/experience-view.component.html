@@ -90,13 +90,6 @@
      ═══════════════════════════════════════ -->
 <div class="view-page message-page-ref" *ngIf="viewState() === 'message' && currentContent()?.message">
   <div class="message-layout">
-    <button class="msg-back-btn" (click)="goToMenu()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      Volver
-    </button>
     <div class="envelope-scene-ref">
       <div class="envelope-wrapper">
         <img src="assets/images/illustrations/envelope-letter.png" alt="Carta" class="envelope-img-ref" loading="eager">
@@ -108,11 +101,6 @@
           </div>
         </div>
       </div>
-    </div>
-    <div class="msg-dots">
-      <span class="dot active"></span>
-      <span class="dot"></span>
-      <span class="dot"></span>
     </div>
     <div class="msg-actions-ref">
       <button class="btn-glass" (click)="goToMenu()">
@@ -230,7 +218,6 @@
     <p>Has recorrido todos los detalles que <strong>{{ experience()!.sender?.name }}</strong> preparó para ti.</p>
     <div class="completed-actions">
       <button class="btn-primary" (click)="goToMenu()">Volver al menú</button>
-      <button class="btn-secondary" (click)="shareContent()">Compartir contenido</button>
       <button class="btn-share-experience" (click)="shareExperience()">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="18" cy="5" r="3"></circle>

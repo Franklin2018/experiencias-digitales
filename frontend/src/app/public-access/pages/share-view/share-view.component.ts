@@ -401,10 +401,29 @@ import { SharedPublication, SharedContent, SharedFile } from '../../../share/mod
       align-items: center;
       gap: 0.75rem;
       margin-bottom: 0.75rem;
+      min-width: 0;
     }
-    .audio-icon { font-size: 1.75rem; }
-    .audio-info { display: flex; flex-direction: column; }
-    .audio-name { font-size: 0.9rem; font-weight: 600; color: #f8fafc; }
+
+    .audio-icon {
+      font-size: 1.75rem;
+      flex-shrink: 0;
+    }
+
+    .audio-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .audio-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f8fafc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .audio-format { font-size: 0.75rem; color: #94a3b8; }
     .audio-player {
       width: 100%;
@@ -425,9 +444,23 @@ import { SharedPublication, SharedContent, SharedFile } from '../../../share/mod
       background: rgba(255,255,255,0.04);
       border: 1px dashed rgba(255,255,255,0.12);
     }
-    .doc-visual { display: flex; align-items: center; gap: 0.75rem; }
+    .doc-visual {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-width: 0;
+      flex: 1;
+    }
     .doc-icon { font-size: 1.5rem; }
-    .doc-name { font-size: 0.9rem; font-weight: 500; color: #e2e8f0; }
+    .doc-name {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #e2e8f0;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .doc-link {
       padding: 0.5rem 1rem;
       border-radius: 10px;
@@ -532,13 +565,19 @@ import { SharedPublication, SharedContent, SharedFile } from '../../../share/mod
       .hero-title { font-size: 3rem; }
       .hero-subtitle { font-size: 1.15rem; }
       .share-main { padding: 3rem 2rem 4rem; }
-      .content-timeline { padding-left: 3.5rem; }
-      .content-timeline::before { left: 19px; }
-      .timeline-dot {
-        left: -3.5rem;
-        width: 40px;
-        height: 40px;
-        font-size: 0.9rem;
+      .content-timeline {
+        padding-left: 2.25rem;
+      }
+      .content-timeline::before {
+        left: 11px;
+      }
+       .timeline-dot {
+        left: -2.25rem;
+        width: 26px;
+        height: 26px;
+        font-size: 0.7rem;
+        box-shadow: 0 0 0 3px #0f0f1a,
+                    0 0 0 4px rgba(99,102,241,0.3);
       }
       .timeline-card { padding: 1.5rem; }
       .card-header h3 { font-size: 1.2rem; }

@@ -135,13 +135,47 @@ import { AuthService } from '../../../auth/services/auth.service';
     .form-text a { color: var(--color-primary); text-decoration: none; }
     .form-text a:hover { text-decoration: underline; }
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
-    @media (max-width: 640px) { .form-row { grid-template-columns: 1fr; } }
-    .slug-input { display: flex; align-items: center; border: 1.5px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; }
+    @media (max-width: 640px) { 
+      .form-row { grid-template-columns: 1fr; }
+      .card {
+        padding: 1.25rem;
+      }
+    }
+    .slug-input {
+      display: flex;
+      align-items: center;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      min-width: 0;
+    }
     .slug-input:focus-within { border-color: var(--color-primary); }
-    .slug-prefix { padding: 0.75rem 1rem; background: #f1f5f9; color: var(--color-text-muted); font-size: 0.875rem; border-right: 1px solid var(--color-border); white-space: nowrap; }
-    .slug-field { border: none; border-radius: 0; flex: 1; }
+    .slug-prefix {
+      padding: 0.75rem 1rem;
+      background: #f1f5f9;
+      color: var(--color-text-muted);
+      font-size: 0.875rem;
+      border-right: 1px solid var(--color-border);
+      white-space: nowrap;
+      flex-shrink: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slug-field {
+      border: none;
+      border-radius: 0;
+      flex: 1;
+      min-width: 0;
+    }
     .slug-field:focus { outline: none; }
-    .form-actions { display: flex; gap: 1rem; justify-content: flex-end; margin-top: 1rem; }
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+    }
     .btn { padding: 0.75rem 1.5rem; border-radius: var(--radius-md); font-weight: 600; cursor: pointer; border: none; font-size: 1rem; transition: all 0.2s; }
     .btn-primary { background: var(--color-primary); color: white; }
     .btn-primary:hover { background: var(--color-primary-dark); }

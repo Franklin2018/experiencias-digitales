@@ -290,7 +290,8 @@
   color: #4C1D95;
   margin: 0;
   line-height: 1.2;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 .gift-desc {
@@ -438,34 +439,6 @@
   z-index: 0;
 }
 
-/* Botón Volver arriba */
-.msg-back-btn {
-  position: relative;
-  z-index: 1;
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.1rem;
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  color: white;
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
-  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
-}
-
-.msg-back-btn:hover {
-  background: rgba(255, 255, 255, 0.35);
-  transform: translateY(-1px);
-}
-
 /* Escena del sobre */
 .envelope-scene-ref {
   position: relative;
@@ -498,18 +471,17 @@
    AJUSTAR estos valores según tu ilustración exacta */
 .letter-overlay-ref {
   position: absolute;
-  top: 8%;
-  left: 18%;
-  width: 64%;
-  height: 72%;
-  transform: rotate(-4deg);
+  inset: 8% 18% 20%;
+  transform: rotate(3.5deg);
   transform-origin: center center;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   text-align: center;
-  padding: 1rem;
+  padding: clamp(0.5rem, 2vw, 1rem);
+  box-sizing: border-box;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -545,28 +517,6 @@
   font-size: 1.3rem;
   color: #451A03;
   font-weight: 700;
-}
-
-/* Dots indicadores */
-.msg-dots {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-}
-
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.35);
-  transition: all 0.3s;
-}
-
-.dot.active {
-  background: rgba(255,255,255,0.9);
-  box-shadow: 0 0 8px rgba(255,255,255,0.5);
 }
 
 /* Botones abajo */
@@ -684,6 +634,12 @@
 
 .btn-secondary:hover {
   background: #e5e7eb;
+}
+
+.btn-primary,
+.btn-secondary {
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 /* Loading / Error */
@@ -886,6 +842,7 @@
   display: flex;
   gap: 1rem;
   justify-content: flex-end;
+  flex-wrap: wrap;
 }
 
 /* Content (archivos) */
@@ -986,6 +943,13 @@
   flex-wrap: wrap;
 }
 
+.lock-action-buttons,
+.challenge-actions,
+.task-actions,
+.content-actions,
+.completed-actions {
+  min-width: 0;
+}
 /* =========================================================
    RESPONSIVE
    ========================================================= */
@@ -1002,11 +966,7 @@
   .envelope-wrapper { max-width: 100%; }
   .envelope-img-ref { max-width: 100%; }
   .letter-overlay-ref {
-    top: 10%;
-    left: 16%;
-    width: 68%;
-    height: 70%;
-    transform: rotate(-3deg);
+    transform: rotate(2.5deg);
   }
   .letter-body-ref { font-size: 1rem; line-height: 1.6; }
   .letter-signature-ref { margin-top: 1rem; }
@@ -1021,14 +981,47 @@
   }
   .btn-primary, .btn-secondary { width: 100%; }
 
-  .view-card { padding: 1.5rem; border-radius: 20px; }
+  .view-card {
+    padding: 1.5rem;
+    border-radius: 20px;
+  }
+
+  .challenge-card,
+  .task-card,
+  .content-card {
+    padding: 1.25rem;
+  }
 }
 
 @media (max-width: 380px) {
   .menu-title-ref { font-size: 1.9rem; }
-  .gift-illustration { width: 64px; height: 64px; }
-  .gift-name { font-size: 1.1rem; }
+
   .letter-body-ref { font-size: 0.9rem; }
+
+  .gift-card-ref {
+    padding: 0.75rem;
+  }
+
+  .gift-card-inner {
+    gap: 0.75rem;
+  }
+
+  .gift-illustration {
+    width: 56px;
+    height: 56px;
+  }
+
+  .menu-title-ref {
+    font-size: 1.9rem;
+  }
+
+  .gift-name {
+    font-size: 1.05rem;
+  }
+
+  .letter-body-ref {
+    font-size: 0.9rem;
+  }
 }
 
 /* Desktop: mockup de app para mensaje */
@@ -1056,13 +1049,6 @@
 
   .envelope-wrapper { max-width: 380px; }
   .envelope-img-ref { max-width: 380px; }
-
-  .letter-overlay-ref {
-    top: 9%;
-    left: 17%;
-    width: 66%;
-    height: 74%;
-  }
 
   .letter-body-ref { font-size: 1.25rem; }
 }

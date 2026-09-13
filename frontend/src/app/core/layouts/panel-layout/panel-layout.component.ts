@@ -77,39 +77,232 @@ import { AuthService } from '../../../auth/services/auth.service';
 
     <app-notification-panel #notificationPanel (close)="closeNotifications()" />
   `,
-  styles: [`
-    .panel-container { display: flex; min-height: 100vh; }
-    .mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 99; animation: fadeIn 0.2s ease; }
-    .sidebar { width: 260px; background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%); color: white; padding: 1.5rem 1rem; position: fixed; height: 100vh; left: 0; top: 0; z-index: 100; transition: transform 0.3s ease; }
-    .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.2); }
-    .sidebar-header h2 { font-size: 1.5rem; font-weight: 700; margin: 0; }
-    .sidebar-close { display: none; width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,0.2); color: white; cursor: pointer; font-size: 1rem; align-items: center; justify-content: center; }
-    .sidebar-nav { display: flex; flex-direction: column; gap: 0.5rem; }
-    .nav-link { display: block; padding: 0.875rem 1rem; border-radius: 12px; color: rgba(255,255,255,0.9); text-decoration: none; font-weight: 500; transition: all 0.2s; }
-    .nav-link:hover { background: rgba(255,255,255,0.15); color: white; }
-    .nav-link.active { background: rgba(255,255,255,0.25); color: white; }
-    .panel-content { flex: 1; margin-left: 260px; background: var(--color-background); min-height: 100vh; display: flex; flex-direction: column; }
-    .panel-topbar { display: flex; align-items: center; justify-content: flex-end; padding: 1rem 2rem; background: white; border-bottom: 1px solid var(--color-border); position: sticky; top: 0; z-index: 50; gap: 1rem; }
-    .hamburger { display: none; width: 40px; height: 40px; border-radius: 10px; border: none; background: #f1f5f9; color: #4b5563; cursor: pointer; align-items: center; justify-content: center; }
-    .hamburger:hover { background: #e2e8f0; }
-    .topbar-spacer { flex: 1; }
-    .panel-body { flex: 1; padding: 2rem; }
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    .user-menu { display: flex; align-items: center; gap: 0.75rem; }
-    .user-name { font-size: 0.875rem; font-weight: 600; color: #374151; }
-    .logout-btn { width: 36px; height: 36px; border-radius: 10px; border: 1px solid #e5e7eb; background: white; color: #6b7280; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
-    .logout-btn:hover { background: #fef2f2; color: #ef4444; border-color: #fecaca; }
-    @media (max-width: 768px) {
-      .sidebar { transform: translateX(-100%); z-index: 101; }
-      .sidebar.open { transform: translateX(0); }
-      .sidebar-close { display: flex; }
-      .panel-content { margin-left: 0; }
-      .panel-topbar { padding: 0.75rem 1rem; justify-content: space-between; }
-      .hamburger { display: flex; }
-      .panel-body { padding: 1rem; }
-      .user-name { display: none; }
+ styles: [`
+  .panel-container {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  .mobile-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 99;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .sidebar {
+    width: 260px;
+    background: linear-gradient(180deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    padding: 1.5rem 1rem;
+    position: fixed;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+  }
+
+  .sidebar-header h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .sidebar-close {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.875rem 1rem;
+    border-radius: 12px;
+    color: rgba(255,255,255,0.9);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .nav-link:hover {
+    background: rgba(255,255,255,0.15);
+    color: white;
+  }
+
+  .nav-link.active {
+    background: rgba(255,255,255,0.25);
+    color: white;
+  }
+
+  .panel-content {
+    flex: 1;
+    margin-left: 260px;
+    background: var(--color-background);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .panel-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    padding: 1rem 2rem;
+    background: white;
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    gap: 1rem;
+  }
+
+  .hamburger {
+    display: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: none;
+    background: #f1f5f9;
+    color: #4b5563;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hamburger:hover {
+    background: #e2e8f0;
+  }
+
+  .topbar-spacer {
+    flex: 1;
+  }
+
+  .panel-body {
+    flex: 1;
+    padding: 2rem;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
     }
-  `]
+
+    to {
+      opacity: 1;
+    }
+  }
+
+  .user-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .user-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #374151;
+  }
+
+  .logout-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid #e5e7eb;
+    background: white;
+    color: #6b7280;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .logout-btn:hover {
+    background: #fef2f2;
+    color: #ef4444;
+    border-color: #fecaca;
+  }
+
+  @media (max-width: 1024px) {
+    .panel-body {
+      padding: 1.5rem;
+    }
+
+    .panel-topbar {
+      padding: 1rem 1.5rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+      z-index: 101;
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-close {
+      display: flex;
+    }
+
+    .panel-content {
+      margin-left: 0;
+    }
+
+    .panel-topbar {
+      padding: 0.75rem 1rem;
+      justify-content: space-between;
+    }
+
+    .hamburger {
+      display: flex;
+    }
+
+    .panel-body {
+      padding: 1.25rem;
+    }
+
+    .user-name {
+      display: none;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .panel-body {
+      padding: 1rem;
+    }
+  }
+`]
 })
 export class PanelLayoutComponent {
   private notificationPanelRef = viewChild<NotificationPanelComponent>('notificationPanel');

@@ -72,7 +72,7 @@ import { ExperienceService } from '../../../experiences/services/experience.serv
             <span class="wp-label">De</span>
             <span class="wp-name">{{ experience()!.sender!.name }}</span>
           </div>
-          <div class="wp-heart" *ngIf="experience()!.sender && recipient()">❤️</div>
+          <div class="wp-symbol" *ngIf="experience()!.sender && recipient()">🌟</div>
           <div class="wp-item" *ngIf="recipient()">
             <span class="wp-label">Para</span>
             <span class="wp-name">{{ recipient()!.name }}</span>

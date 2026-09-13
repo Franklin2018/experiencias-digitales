@@ -32,10 +32,13 @@ export class DatabaseConfig implements TypeOrmOptionsFactory {
       password: this.configService.get<string>('DB_PASSWORD'),
       database: this.configService.get<string>('DB_DATABASE'),
 
-      ssl: {
-        ca: this.configService.get<string>('DB_SSL_CA'),
-        rejectUnauthorized: true,
-      },
+      ssl:
+      this.configService.get<string>('DB_SSL') === 'true'
+        ? {
+            ca: this.configService.get<string>('DB_SSL_CA'),
+            rejectUnauthorized: true,
+          }
+        : false,
       
       entities: [
         Sender,

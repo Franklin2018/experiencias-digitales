@@ -163,50 +163,63 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
     .alert { padding: 1rem; border-radius: var(--radius-md); margin-bottom: 1rem; }
     .alert-error { background: #fef2f2; color: var(--color-error); border: 1px solid #fecaca; }
     .list { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
-   .list-item {
-  display: flex;
-  align-items: center;
-  padding: 1rem;
-  background: var(--color-background);
-  border-radius: var(--radius-md);
-}
+    .list-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--color-background);
+      border-radius: var(--radius-md);
+      min-width: 0;
+    }
 
-.list-item-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  flex: 1;
-}
+    .list-item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
     .text-muted { color: var(--color-text-muted); font-size: 0.875rem; }
     .btn-outline {
-  background: white;
-  color: var(--color-text);
-  border: 1.5px solid var(--color-border);
-}
+      background: white;
+      color: var(--color-text);
+      border: 1.5px solid var(--color-border);
+    }
 
-.btn-outline:hover {
-  background: var(--color-background);
-}
-  .actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-left: auto;
-}
+    .btn-outline:hover {
+      background: var(--color-background);
+    }
+    .actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
 
-.btn-danger {
-  background: #f14545;
-  color: white;
-}
+    .btn-danger {
+      background: #f14545;
+      color: white;
+    }
 
-.btn-danger:hover {
-  background: #b91c1c;
-}
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
 
-.form-actions {
-  margin-top: 1rem;
-  display: flex;
-  gap: 1rem;
-}
+    .form-actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+      
+    @media (max-width: 640px) {
+      .card {
+      padding: 1.25rem;
+      }
+    }
   `]
 })
 export class RecipientConfigComponent implements OnInit {
