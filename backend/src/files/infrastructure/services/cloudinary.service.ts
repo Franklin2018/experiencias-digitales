@@ -32,6 +32,30 @@ export class CloudinaryService {
     this.logger.log('☁️  Cloudinary configurado');
   }
 
+  /**
+   * Genera un public_id seguro para Cloudinary a partir del nombre original del archivo.
+   * - Quita la extensión usando la ÚLTIMA ocurrencia del punto (soporta nombres con varios puntos).
+   * - Hace trim y reemplaza cualquier caracter no alfanumérico por guiones.
+   * - Colapsa guiones repetidos y quita guiones al inicio/final.
+   * Cloudinary rechaza public_id que terminen (o inicien) con espacios en blanco,
+   * y en general es más seguro no depender de espacios/acentos/símbolos del nombre original.
+   */
+  private buildSafePublicId(originalName: string): string {
+    const lastDotIndex = originalName.lastIndexOf('.');
+    const nameWithoutExt =
+      lastDotIndex > 0 ? originalName.slice(0, lastDotIndex) : originalName;
+
+    const slug = nameWithoutExt
+      .trim()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // quita acentos
+      .replace(/[^a-zA-Z0-9]+/g, '-') // cualquier caracter raro -> guion
+      .replace(/-+/g, '-') // colapsa guiones repetidos
+      .replace(/^-|-$/g, ''); // quita guiones al inicio/final
+
+    return `${Date.now()}-${slug || 'archivo'}`;
+  }
+
   async uploadFile(
     file: Express.Multer.File,
     folder = 'experiencias_digitales',
@@ -43,7 +67,7 @@ export class CloudinaryService {
         {
           folder,
           resource_type: 'auto',
-          public_id: `${Date.now()}-${file.originalname.split('.')[0]}`,
+          public_id: this.buildSafePublicId(file.originalname),
         },
         (error: UploadApiErrorResponse, result: UploadApiResponse) => {
           if (error) {

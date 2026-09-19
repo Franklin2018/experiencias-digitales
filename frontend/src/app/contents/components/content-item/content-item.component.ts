@@ -25,7 +25,6 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
               <span class="content-count" *ngIf="kind === 'message' && content.message">
                 Texto guardado
               </span>
-              <!-- Indicadores de desafío y reto (usando relaciones del backend) -->
               <span class="indicator indicator-challenge" *ngIf="hasChallenge" title="Tiene desafío">
                 🏆
               </span>
@@ -36,13 +35,13 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
           </div>
         </div>
         <div class="content-actions">
+          <button class="action-btn" (click)="edit.emit(content)" title="Editar">✏️</button>
           <button class="action-btn" (click)="moveUp.emit()" title="Subir">▲</button>
           <button class="action-btn" (click)="moveDown.emit()" title="Bajar">▼</button>
           <button class="action-btn danger" (click)="confirmDelete()" title="Eliminar">🗑</button>
         </div>
       </div>
 
-      <!-- Preview de archivos si aplica -->
       <div class="content-files" *ngIf="kind === 'files' && content.files && content.files.length > 0">
         <app-file-gallery
           [files]="content.files"
@@ -51,13 +50,11 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
         </app-file-gallery>
       </div>
 
-      <!-- Preview de mensaje si aplica -->
       <div class="content-message-preview" *ngIf="kind === 'message' && content.message">
         <p *ngIf="content.message.title" class="message-title">{{ content.message.title }}</p>
         <p>"{{ content.message.text | slice:0:120 }}{{ content.message.text.length > 120 ? '...' : '' }}"</p>
       </div>
 
-      <!-- Botones de configuración: Desafío y Reto -->
       <div class="content-config-actions">
         <button
           class="config-btn"
@@ -94,6 +91,7 @@ export class ContentItemComponent {
   @Input({ required: true }) content!: Content;
   @Input() order = 0;
   @Output() delete = new EventEmitter<void>();
+  @Output() edit = new EventEmitter<Content>();
   @Output() moveUp = new EventEmitter<void>();
   @Output() moveDown = new EventEmitter<void>();
   @Output() filesChanged = new EventEmitter<void>();
@@ -110,12 +108,10 @@ export class ContentItemComponent {
     return this.content.files?.length ?? 0;
   }
 
-  /** Usa la relación task poblada por el backend */
   get hasTask(): boolean {
     return !!this.content.task;
   }
 
-  /** Usa la relación challenge poblada por el backend */
   get hasChallenge(): boolean {
     return !!this.content.challenge;
   }

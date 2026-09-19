@@ -63,8 +63,14 @@ export class Notification {
   @JoinColumn({ name: 'sender_id' })
   sender: Sender;
 
-  @Column({ name: 'sender_id', type: 'uuid' })
-  senderId: string ;
+  // Antes había también un @Column({ name: 'sender_id' }) senderId aparte,
+  // mapeando la MISMA columna física que la relación de arriba. Ese doble
+  // mapeo es lo que causaba el error de foreign key al hacer save() sobre
+  // la entidad completa en markAsRead(). Se reemplaza por @RelationId,
+  // igual que ya se hacía con experienceId — no requiere migración, la
+  // columna 'sender_id' ya existe gracias al @JoinColumn de arriba.
+  @RelationId((notification: Notification) => notification.sender)
+  senderId: string;
 
   @Column({ type: 'uuid', nullable: true })
   contentId: string | null;

@@ -14,9 +14,12 @@ export class NotificationService {
   loading = signal<boolean>(false);
   error = signal<string | null>(null);
 
+  private pollingIntervalId: ReturnType<typeof setInterval> | null = null;
+
   constructor(private readonly http: HttpClient) {
     // Carga inicial al instanciar el servicio (primera sesión)
     this.loadNotifications();
+    this.startPolling();
   }
 
   /**
@@ -29,6 +32,7 @@ export class NotificationService {
     this.unreadCount.set(0);
     this.loading.set(false);
     this.error.set(null);
+    this.stopPolling();
   }
 
   loadNotifications(experienceId?: string): void {
@@ -76,5 +80,42 @@ export class NotificationService {
   private updateUnreadCount(): void {
     const count = this.notifications().filter((n) => !n.isRead).length;
     this.unreadCount.set(count);
+  }
+
+  /**
+   * Revisa periódicamente si hay notificaciones nuevas sin necesidad de que
+   * el usuario abra el panel o navegue. Solo actualiza el contador (no pisa
+   * la lista completa), para no interrumpir al usuario si tiene el panel
+   * abierto revisando algo.
+   *
+   * Nota: esto es un polling simple. Si en el futuro se agrega un canal en
+   * tiempo real (WebSocket/SSE) para notificaciones, este método puede
+   * reemplazarse por un listener de ese canal sin cambiar la interfaz
+   * pública del servicio (unreadCount sigue siendo el signal a consumir).
+   */
+  private startPolling(intervalMs = 30000): void {
+    this.stopPolling();
+    this.pollingIntervalId = setInterval(() => this.refreshUnreadCount(), intervalMs);
+  }
+
+  private stopPolling(): void {
+    if (this.pollingIntervalId !== null) {
+      clearInterval(this.pollingIntervalId);
+      this.pollingIntervalId = null;
+    }
+  }
+
+  private refreshUnreadCount(): void {
+    this.http
+      .get<{ success: boolean; data: Notification[] }>(`${this.apiUrl}?isRead=false`)
+      .subscribe({
+        next: (response) => {
+          this.unreadCount.set(response.data.length);
+        },
+        error: () => {
+          // Falla silenciosa: un polling fallido no debe interrumpir al usuario.
+          // El próximo intento (30s después) lo intentará de nuevo.
+        },
+      });
   }
 }

@@ -53,7 +53,7 @@ export class NotificationService {
     // Prevenir duplicados: verificar si ya existe una notificación para esta
     // experiencia con el mismo eventSource (y contentId cuando aplica)
     const whereDuplicate: any = {
-      senderId: finalSenderId,
+      sender: { id: finalSenderId },
       experience: { id: dto.experienceId },
       eventSource: dto.eventSource,
       deletedAt: null,
@@ -76,7 +76,9 @@ export class NotificationService {
       status: NotificationStatus.PENDING,
       message: dto.message,
       experience: { id: dto.experienceId },
-      senderId: finalSenderId,
+      // Antes: senderId: finalSenderId (columna duplicada, ver entidad).
+      // Ahora se asigna vía la relación, igual que experience arriba.
+      sender: { id: finalSenderId },
       contentId: dto.contentId || null,
       isRead: false,
     });
@@ -96,9 +98,9 @@ export class NotificationService {
     experienceId?: string,
     isRead?: boolean,
   ): Promise<Notification[]> {
-    const where: any = { deletedAt: null, senderId };
+    const where: any = { deletedAt: null, sender: { id: senderId } };
     if (experienceId) {
-      where.experienceId = experienceId;
+      where.experience = { id: experienceId };
     }
     if (isRead !== undefined) {
       where.isRead = isRead;
@@ -118,7 +120,7 @@ export class NotificationService {
    */
   async findOne(id: string, senderId: string): Promise<Notification> {
     const notification = await this.notificationRepository.findOne({
-      where: { id, deletedAt: null, senderId },
+      where: { id, deletedAt: null, sender: { id: senderId } },
       loadRelationIds: true,
     });
     if (!notification) {
@@ -134,9 +136,16 @@ export class NotificationService {
    * @param senderId - ID del sender autenticado (obligatorio).
    */
   async markAsRead(id: string, senderId: string): Promise<Notification> {
-    const notification = await this.findOne(id, senderId);
-    notification.isRead = true;
-    return this.notificationRepository.save(notification);
+    // Valida existencia y propiedad primero (lanza 404 si no aplica)
+    await this.findOne(id, senderId);
+
+    // Update dirigido: solo tocamos la columna isRead. Evitamos recargar la
+    // entidad completa (con relaciones vía loadRelationIds) y volver a
+    // guardarla con save(), que era lo que disparaba el conflicto de FK
+    // por el doble mapeo de sender_id.
+    await this.notificationRepository.update(id, { isRead: true });
+
+    return this.findOne(id, senderId);
   }
 
   /**
@@ -146,7 +155,12 @@ export class NotificationService {
    * @param senderId - ID del sender autenticado (obligatorio).
    */
   async remove(id: string, senderId: string): Promise<void> {
-    const notification = await this.findOne(id, senderId);
-    await this.notificationRepository.softRemove(notification);
+    // Valida existencia y propiedad primero (lanza 404 si no aplica)
+    await this.findOne(id, senderId);
+
+    // softDelete a nivel de query builder (por id), en vez de cargar la
+    // entidad completa y llamar softRemove() sobre ella — mismo motivo
+    // que en markAsRead: evitar re-serializar relaciones innecesariamente.
+    await this.notificationRepository.softDelete(id);
   }
 }

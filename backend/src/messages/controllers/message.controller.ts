@@ -11,14 +11,17 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiQuery } from '@nestjs/swagger';
+import { ApiTags, ApiOperation, ApiResponse, ApiQuery, ApiBearerAuth } from '@nestjs/swagger';
 import { MessageService } from '../application/services/message.service';
 import { CreateMessageDto } from '../application/dto/create-message.dto';
 import { UpdateMessageDto } from '../application/dto/update-message.dto';
 import { ResponseWrapperDto } from '../../shared/dto/response-wrapper.dto';
 import { MessageResponseDto } from '../application/dto/message-response.dto';
+import { CurrentSender } from 'src/auth/decorators/current-sender.decorator';
+import { Sender } from '@senders/domain/entities/sender.entity';
 
 @ApiTags('Messages')
+@ApiBearerAuth()
 @Controller('messages')
 export class MessageController {
   constructor(private readonly messageService: MessageService) {}
@@ -58,8 +61,8 @@ export class MessageController {
   @ApiOperation({ summary: 'Actualizar completamente un mensaje' })
   @ApiResponse({ status: 200, description: 'Mensaje actualizado', type: MessageResponseDto })
   @ApiResponse({ status: 404, description: 'Mensaje no encontrado' })
-  async update(@Param('id') id: string, @Body() dto: UpdateMessageDto) {
-    const data = await this.messageService.update(id, dto);
+  async update(@Param('id') id: string, @Body() dto: UpdateMessageDto, @CurrentSender() sender: Sender) {
+    const data = await this.messageService.update(id, dto, sender.id);
     return ResponseWrapperDto.success(data, 'Mensaje actualizado exitosamente');
   }
 
@@ -67,8 +70,8 @@ export class MessageController {
   @ApiOperation({ summary: 'Actualizar parcialmente un mensaje' })
   @ApiResponse({ status: 200, description: 'Mensaje actualizado', type: MessageResponseDto })
   @ApiResponse({ status: 404, description: 'Mensaje no encontrado' })
-  async partialUpdate(@Param('id') id: string, @Body() dto: UpdateMessageDto) {
-    const data = await this.messageService.update(id, dto);
+  async partialUpdate(@Param('id') id: string, @Body() dto: UpdateMessageDto, @CurrentSender() sender: Sender) {
+    const data = await this.messageService.update(id, dto, sender.id);
     return ResponseWrapperDto.success(data, 'Mensaje actualizado exitosamente');
   }
 
@@ -77,7 +80,7 @@ export class MessageController {
   @ApiOperation({ summary: 'Eliminar un mensaje (soft delete)' })
   @ApiResponse({ status: 204, description: 'Mensaje eliminado' })
   @ApiResponse({ status: 404, description: 'Mensaje no encontrado' })
-  async remove(@Param('id') id: string): Promise<void> {
-    await this.messageService.remove(id);
+  async remove(@Param('id') id: string, @CurrentSender() sender: Sender): Promise<void> {
+    await this.messageService.remove(id, sender.id);
   }
 }

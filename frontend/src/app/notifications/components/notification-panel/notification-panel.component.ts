@@ -1,6 +1,7 @@
 import { Component, inject, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NotificationService } from '../../services/notification.service';
+import { Notification } from '../../models/notification.model';
 
 @Component({
   selector: 'app-notification-panel',
@@ -33,7 +34,7 @@ import { NotificationService } from '../../services/notification.service';
             class="notification-item"
             *ngFor="let notification of notifications()"
             [class.unread]="!notification.isRead"
-            (click)="onNotificationClick(notification.id)">
+            (click)="onNotificationClick(notification)">
             <div class="notification-dot" *ngIf="!notification.isRead"></div>
             <div class="notification-content">
               <p class="notification-message">{{ notification.message }}</p>
@@ -41,6 +42,18 @@ import { NotificationService } from '../../services/notification.service';
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Popup de detalle: mensaje completo + confirmar lectura -->
+    <div class="modal-overlay" *ngIf="selectedNotification()" (click)="closeModal()">
+      <div class="modal-box" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="closeModal()">✕</button>
+        <p class="modal-message">{{ selectedNotification()!.message }}</p>
+        <span class="modal-time">{{ formatDate(selectedNotification()!.createdAt) }}</span>
+        <button class="modal-accept-btn" (click)="acceptNotification()">
+          Aceptar
+        </button>
       </div>
     </div>
   `,
@@ -196,6 +209,80 @@ import { NotificationService } from '../../services/notification.service';
     @media (max-width: 480px) {
       .panel { width: 100%; }
     }
+
+    /* Modal de detalle de notificación */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+    .modal-box {
+      position: relative;
+      background: white;
+      border-radius: 16px;
+      padding: 2rem 1.75rem 1.75rem;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+      animation: popModal 0.2s ease;
+    }
+    @keyframes popModal {
+      from { transform: scale(0.95); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-close {
+      position: absolute;
+      top: 0.75rem;
+      right: 0.75rem;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .modal-message {
+      margin: 0.5rem 0 0.75rem;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #1e293b;
+      white-space: pre-wrap;
+    }
+    .modal-time {
+      display: block;
+      font-size: 0.75rem;
+      color: #94a3b8;
+      margin-bottom: 1.5rem;
+    }
+    .modal-accept-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: none;
+      background: #6366f1;
+      color: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .modal-accept-btn:hover {
+      background: #4f46e5;
+    }
   `]
 })
 export class NotificationPanelComponent {
@@ -205,6 +292,7 @@ export class NotificationPanelComponent {
   notifications = this.notificationService.notifications;
   unreadCount = this.notificationService.unreadCount;
   loading = this.notificationService.loading;
+  selectedNotification = signal<Notification | null>(null);
   close = output<void>();
 
   open(): void {
@@ -217,8 +305,26 @@ export class NotificationPanelComponent {
     this.close.emit();
   }
 
-  onNotificationClick(id: string): void {
-    this.notificationService.markAsRead(id);
+  onNotificationClick(notification: Notification): void {
+    // En vez de marcar como leída de inmediato, mostramos el popup con el
+    // mensaje completo. El estado solo cambia cuando el usuario confirma
+    // con el botón "Aceptar" (acceptNotification).
+    this.selectedNotification.set(notification);
+  }
+
+  acceptNotification(): void {
+    const notification = this.selectedNotification();
+    if (!notification) {
+      return;
+    }
+    if (!notification.isRead) {
+      this.notificationService.markAsRead(notification.id);
+    }
+    this.selectedNotification.set(null);
+  }
+
+  closeModal(): void {
+    this.selectedNotification.set(null);
   }
 
   markAllRead(): void {

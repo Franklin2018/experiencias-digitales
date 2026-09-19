@@ -31,7 +31,6 @@ type ContentKind = 'message' | 'files';
       </div>
 
       <div class="form-body">
-        <!-- Nombre -->
         <div class="form-group">
           <label for="contentName">Nombre del contenido</label>
           <input
@@ -43,7 +42,6 @@ type ContentKind = 'message' | 'files';
             class="form-input" />
         </div>
 
-        <!-- Tipo (solo en creación) -->
         <div class="form-group" *ngIf="!isEditing">
           <label>Tipo de contenido</label>
           <div class="type-selector">
@@ -66,7 +64,6 @@ type ContentKind = 'message' | 'files';
           </div>
         </div>
 
-        <!-- Mensaje -->
         <div class="form-group" *ngIf="kind === 'message'">
           <label for="messageTitle">Título del mensaje (opcional)</label>
           <input
@@ -88,7 +85,6 @@ type ContentKind = 'message' | 'files';
           <div class="char-count">{{ messageText.length }} / 3000</div>
         </div>
 
-        <!-- Archivos -->
         <div class="form-group" *ngIf="kind === 'files'">
           <label>Archivos</label>
           <app-file-upload
@@ -181,34 +177,71 @@ export class ContentFormComponent {
     this.saving.set(true);
 
     try {
-      const dto = {
-        name: this.name.trim(),
-        type: ContentType.LETTER,
-        experienceId: this.experienceId,
-        order: this.contentService.contents().length,
-      };
-
-      const content = await this.contentService.createContent(dto);
-
-      if (this.kind === 'message') {
-        await this.messageService.createMessage({
-          title: this.messageTitle.trim() || undefined,
-          text: this.messageText.trim(),
-          contentId: content.id,
-          type: MessageType.INTRODUCTION,
-        });
+      if (this.isEditing && this.editContent) {
+        await this.saveEdit(this.editContent);
+      } else {
+        await this.saveNew();
       }
-
-      if (this.kind === 'files') {
-        await this.fileService.uploadQueueFiles(content.id);
-      }
-
-      this.fileService.clearQueue();
-      this.saved.emit(content);
     } catch (err: any) {
       this.formError.set(err || 'Error al guardar el contenido.');
     } finally {
       this.saving.set(false);
     }
+  }
+
+  private async saveNew(): Promise<void> {
+    const dto = {
+      name: this.name.trim(),
+      type: ContentType.LETTER,
+      experienceId: this.experienceId,
+      order: this.contentService.contents().length,
+    };
+
+    const content = await this.contentService.createContent(dto);
+
+    if (this.kind === 'message') {
+      await this.messageService.createMessage({
+        title: this.messageTitle.trim() || undefined,
+        text: this.messageText.trim(),
+        contentId: content.id,
+        type: MessageType.INTRODUCTION,
+      });
+    }
+
+    if (this.kind === 'files') {
+      await this.fileService.uploadQueueFiles(content.id);
+    }
+
+    this.fileService.clearQueue();
+    this.saved.emit(content);
+  }
+
+  private async saveEdit(original: Content): Promise<void> {
+    const updatedContent = await this.contentService.updateContent(original.id, {
+      name: this.name.trim(),
+    });
+
+    if (this.kind === 'message') {
+      if (original.message) {
+        await this.messageService.updateMessage(original.message.id, {
+          title: this.messageTitle.trim() || undefined,
+          text: this.messageText.trim(),
+        });
+      } else {
+        await this.messageService.createMessage({
+          title: this.messageTitle.trim() || undefined,
+          text: this.messageText.trim(),
+          contentId: original.id,
+          type: MessageType.INTRODUCTION,
+        });
+      }
+    }
+
+    if (this.kind === 'files') {
+      await this.fileService.uploadQueueFiles(original.id);
+    }
+
+    this.fileService.clearQueue();
+    this.saved.emit(updatedContent);
   }
 }

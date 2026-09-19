@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -44,23 +44,21 @@ interface ApiResponse<T> {
       </div>
     </div>
 
-    <!-- Error de carga -->
     <div *ngIf="error()" class="alert alert-error">
       {{ error() }}
       <button class="btn-retry" (click)="reloadContents()">Reintentar</button>
     </div>
 
     <div class="manager-body">
-      <!-- Formulario -->
-      <div class="form-wrap" *ngIf="showForm()">
+      <div class="form-wrap" *ngIf="showForm()"  #formWrap>
         <app-content-form
           [experienceId]="experienceId"
+          [editContent]="contentToEdit()"
           (saved)="onContentSaved($event)"
           (cancelled)="closeForm()">
         </app-content-form>
       </div>
 
-      <!-- Lista de contenidos -->
       <div class="contents-section">
         <div class="section-header">
           <div class="section-title">
@@ -78,7 +76,6 @@ interface ApiResponse<T> {
           </button>
         </div>
 
-        <!-- Estado vacío -->
         <div *ngIf="contents().length === 0 && !loading() && !error()" class="empty-state">
           <div class="empty-icon">📭</div>
           <h3>Sin contenidos aún</h3>
@@ -86,13 +83,13 @@ interface ApiResponse<T> {
           <button class="btn btn-primary" (click)="openForm()">+ Agregar contenido</button>
         </div>
 
-        <!-- Lista de contenidos -->
         <div class="contents-list" *ngIf="contents().length > 0">
           <app-content-item
             *ngFor="let content of contents(); let i = index"
             [content]="content"
             [order]="i"
             (delete)="confirmDeleteContent(content.id, content.name)"
+            (edit)="openEditForm($event)"
             (moveUp)="moveContent(i, -1)"
             (moveDown)="moveContent(i, 1)"
             (filesChanged)="reloadContents()"
@@ -103,7 +100,6 @@ interface ApiResponse<T> {
       </div>
     </div>
 
-    <!-- Modal flotante para Reto -->
     <div class="modal-overlay" *ngIf="showTaskModal()" (click)="closeTaskModal()">
       <div class="modal-content" (click)="$event.stopPropagation()">
         <div class="modal-header">
@@ -154,9 +150,11 @@ export class ContentManagerComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly contentService = inject(ContentService);
   private readonly taskService = inject(TaskService);
+  @ViewChild('formWrap') formWrap?: ElementRef<HTMLElement>;
 
   experienceId = '';
   showForm = signal(false);
+  contentToEdit = signal<Content | undefined>(undefined);
   showDeleteDialog = false;
   contentToDelete: string | null = null;
   contentNameToDelete = '';
@@ -201,15 +199,30 @@ export class ContentManagerComponent implements OnInit {
   }
 
   openForm(): void {
+    this.contentToEdit.set(undefined);
     this.showForm.set(true);
+    this.scrollToForm();
   }
+
+  openEditForm(content: Content): void {
+    this.contentToEdit.set(content);
+    this.showForm.set(true);
+    this.scrollToForm();
+  }
+  private scrollToForm(): void {
+  setTimeout(() => {
+    this.formWrap?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+}
 
   closeForm(): void {
     this.showForm.set(false);
+    this.contentToEdit.set(undefined);
   }
 
   onContentSaved(content: Content): void {
     this.showForm.set(false);
+    this.contentToEdit.set(undefined);
     this.reloadContents();
   }
 

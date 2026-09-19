@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import { Injectable, NotFoundException, ConflictException, ForbiddenException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Message } from '../../domain/entities/message.entity';
@@ -14,6 +14,29 @@ export class MessageService {
     @InjectRepository(Content)
     private readonly contentRepository: Repository<Content>,
   ) {}
+
+  // ============================================================
+  // HELPERS DE OWNERSHIP
+  // ============================================================
+  private async verifyMessageOwnership(
+    messageId: string,
+    senderId: string,
+  ): Promise<Message> {
+    const message = await this.messageRepository.findOne({
+      where: { id: messageId, deletedAt: null },
+      relations: ['content', 'content.experience'],
+    });
+
+    if (!message) {
+      throw new NotFoundException('Mensaje no encontrado');
+    }
+
+    if (!message.content?.experience || message.content.experience.senderId !== senderId) {
+      throw new ForbiddenException('No tienes permiso para este mensaje');
+    }
+
+    return message;
+  }
 
   async create(dto: CreateMessageDto): Promise<Message> {
     // Verificar que el contenido existe
@@ -65,8 +88,8 @@ export class MessageService {
     });
   }
 
-  async update(id: string, dto: UpdateMessageDto): Promise<Message> {
-    const message = await this.findOne(id);
+  async update(id: string, dto: UpdateMessageDto, senderId: string): Promise<Message> {
+    const message = await this.verifyMessageOwnership(id, senderId);
 
     if (dto.title !== undefined) message.title = dto.title;
     if (dto.text !== undefined) message.text = dto.text;
@@ -75,8 +98,8 @@ export class MessageService {
     return this.messageRepository.save(message);
   }
 
-  async remove(id: string): Promise<void> {
-    await this.findOne(id);
+  async remove(id: string, senderId: string): Promise<void> {
+    await this.verifyMessageOwnership(id, senderId);
     await this.messageRepository.softDelete(id);
   }
 }
