@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { PublicAccessService } from '../../services/public-access.service';
 import { ShareModalComponent } from '../../../shared/components/share-modal/share-modal.component';
 import { ShareContentSelectorComponent } from '../../components/share-content-selector/share-content-selector.component';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 
 interface Sender { id: string; name: string; email: string | null; }
 interface Recipient { id: string; name: string; email: string | null; }
@@ -14,9 +15,9 @@ interface Question { id: string; statement: string; order: number; options: Answ
 interface Challenge { id: string; type: string; description: string | null; questions: Question[]; }
 interface Task { id: string; context: string; status: 'pending' | 'accepted'; contentId: string; acceptedAt?: string | null; }
 interface FileItem { id: string; name: string; type: string; url: string; format?: string; }
-interface Content { id: string; name: string; type: 'letter' | 'video' | 'recognition' | 'time_capsule'; order: number; message?: Message | null; challenge?: Challenge | null; task?: Task | null; files?: FileItem[]; }
+interface Content { id: string; name: string; title?: string | null; description?: string | null; type: 'letter' | 'video' | 'recognition' | 'time_capsule'; order: number; message?: Message | null; challenge?: Challenge | null; task?: Task | null; files?: FileItem[]; }
 interface ExperienceProgress { contents: Record<string, { unlocked: boolean; viewed: boolean }>; challengesSolved: string[]; tasksAccepted: string[]; completed: boolean; }
-type ViewState = 'menu' | 'message' | 'challenge' | 'task' | 'content' | 'completed' | 'lockModal' | 'selecting';
+type ViewState = 'menu' | 'message' | 'challenge' | 'task' | 'content' | 'completed' | 'lockModal' | 'selecting' | 'description';
 
 @Component({
   selector: 'app-experience-view',
@@ -29,6 +30,8 @@ export class ExperienceViewComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly publicAccess = inject(PublicAccessService);
+  private readonly sanitizer = inject(DomSanitizer);
+  private readonly pdfUrlCache = new Map<string, SafeResourceUrl>();
 
   slug = '';
   experience = signal<Experience | null>(null);
@@ -100,6 +103,14 @@ export class ExperienceViewComponent implements OnInit {
     return allViewed;
   }
 
+  getSafePdfUrl(file: FileItem): SafeResourceUrl {
+    const key = file.id || file.url;
+    if (!this.pdfUrlCache.has(key)) {
+      this.pdfUrlCache.set(key, this.sanitizer.bypassSecurityTrustResourceUrl(this.getFileUrl(file)));
+    }
+    return this.pdfUrlCache.get(key)!;
+  }
+
   goToMenu(): void { this.viewState.set('menu'); }
   goToNextContent(): void {
     const contents = this.contents(); const current = this.currentContent();
@@ -115,7 +126,7 @@ export class ExperienceViewComponent implements OnInit {
     const content = this.contents()[index]; if (!content) return;
     if (!this.isContentUnlocked(content)) { this.lockModalContent.set(content); this.viewState.set('lockModal'); return; }
     this.currentContent.set(content); this.currentQuestionIndex.set(0); this.selectedOptionId.set(null); this.challengeResult.set(null); this.taskError.set(null);
-    if (content.message?.text) { this.viewState.set('message'); } else { this.showContentMedia(); }
+    if (content.message?.text) { this.viewState.set('message'); } else { this.goToContentPreview(); }
   }
   closeLockModal(): void { this.lockModalContent.set(null); this.viewState.set('menu'); }
   startUnlockFromModal(type?: 'challenge' | 'task'): void {
@@ -125,13 +136,34 @@ export class ExperienceViewComponent implements OnInit {
     else if (type === 'task' && content.task) { this.viewState.set('task'); }
     else if (content.challenge) { this.viewState.set('challenge'); }
     else if (content.task) { this.viewState.set('task'); }
-    else { this.showContentMedia(); }
+    else { this.goToContentPreview(); }
   }
   afterMessage(): void {
     const content = this.currentContent(); if (!content) return;
-    if (!content.files || content.files.length === 0) { this.markContentAsViewed(content.id); this.goToNextContent(); } else { this.showContentMedia(); }
+    if (!content.files || content.files.length === 0) { this.markContentAsViewed(content.id); this.goToNextContent(); } else { this.goToContentPreview(); }
   }
-  private showContentMedia(): void { this.viewState.set('content'); const content = this.currentContent(); if (content) { this.unlockContent(content.id); this.markContentAsViewed(content.id); } }
+  private showContentMedia(): void { 
+     this.viewState.set('content'); 
+     const content = this.currentContent(); 
+      if (content){
+       this.unlockContent(content.id);
+       this.markContentAsViewed(content.id);
+      } 
+  }
+  private goToContentPreview(): void {
+      const content = this.currentContent();
+      if (!content) { this.showContentMedia(); return; }
+      const hasFiles = !!(content.files && content.files.length > 0);
+      if (hasFiles && content.description) {
+        this.viewState.set('description');
+      } else {
+        this.showContentMedia();
+    }
+  }
+  viewUnlockedContent(): void {
+    this.showContentMedia();
+  }
+
   selectOption(optionId: string): void { this.selectedOptionId.set(optionId); }
   submitAnswer(): void {
     const content = this.currentContent(); const challenge = content?.challenge; if (!challenge) return;
@@ -140,7 +172,7 @@ export class ExperienceViewComponent implements OnInit {
     const correctOption = question.options.find(o => o.isCorrect);
     if (correctOption?.id === selected) {
       const nextIndex = this.currentQuestionIndex() + 1;
-      if (nextIndex >= challenge.questions.length) { this.markChallengeAsSolved(challenge.id); this.unlockContent(content!.id); this.challengeResult.set({ correct: true, message: '¡Desafío superado!' }); setTimeout(() => this.showContentMedia(), 1500); }
+      if (nextIndex >= challenge.questions.length) { this.markChallengeAsSolved(challenge.id); this.unlockContent(content!.id); this.challengeResult.set({ correct: true, message: '¡Desafío superado!' }); setTimeout(() => this.goToContentPreview(), 1500); }
       else { this.currentQuestionIndex.set(nextIndex); this.selectedOptionId.set(null); this.challengeResult.set({ correct: true, message: '¡Correcto! Siguiente pregunta...' }); setTimeout(() => this.challengeResult.set(null), 1200); }
     } else { this.challengeResult.set({ correct: false, message: 'Respuesta incorrecta, intenta de nuevo' }); this.selectedOptionId.set(null); }
   }
@@ -148,7 +180,7 @@ export class ExperienceViewComponent implements OnInit {
   async acceptTask(): Promise<void> {
     const content = this.currentContent(); const task = content?.task; if (!task) return;
     this.taskError.set(null);
-    try { await this.publicAccess.acceptTask(task.id); this.markTaskAsAccepted(task.id); this.unlockContent(content!.id); this.showContentMedia(); }
+    try { await this.publicAccess.acceptTask(task.id); this.markTaskAsAccepted(task.id); this.unlockContent(content!.id); this.goToContentPreview(); }
     catch (err: any) { this.taskError.set(err || 'Error al aceptar el reto'); }
   }
   cancelTask(): void { this.goToMenu(); }
@@ -164,7 +196,7 @@ export class ExperienceViewComponent implements OnInit {
   shareExperience(): void {
     const exp = this.experience(); const contents = this.contents();
     if (!exp || contents.length === 0) return;
-    const items = contents.map(c => ({ id: c.id, name: c.name, type: c.type, description: this.getContentDescription(c), illustrationUrl: this.getIllustrationUrl(c), selected: false }));
+    const items = contents.map(c => ({ id: c.id, name: c.name, type: c.type, description: this.getContentSubtitle(c), illustrationUrl: this.getIllustrationUrl(c), selected: false }));
     this.selectableContents.set(items); this.shareSelectorOpen.set(true);
   }
   closeShareSelector(): void { this.shareSelectorOpen.set(false); }
@@ -189,9 +221,15 @@ export class ExperienceViewComponent implements OnInit {
   isAudio(file: FileItem): boolean { return file.type?.includes('audio') || file.format?.includes('mp3') || file.format?.includes('wav') || file.format?.includes('ogg') || false; }
   contentTypeIcon(type: string): string { const icons: Record<string, string> = { letter: '✉️', video: '🎬', recognition: '🏆', time_capsule: '⏳' }; return icons[type] || '📄'; }
   getLockType(content: Content): string { if (content.challenge && content.task) return 'desafío o reto'; if (content.challenge) return 'desafío'; if (content.task) return 'reto'; return ''; }
-  getContentVisualType(content: Content): string { if (content.message?.text) return 'letter'; if (content.files && content.files.length > 0) { if (content.files.some(f => this.isVideo(f))) return 'video'; if (content.files.some(f => this.isImage(f))) return 'photo'; if (content.files.some(f => this.isAudio(f))) return 'audio'; if (content.files.some(f => this.isPdf(f))) return 'photo'; } return 'letter'; }
-  getIllustrationUrl(content: Content): string { const type = this.getContentVisualType(content); const map: Record<string, string> = { letter: 'assets/images/illustrations/illustration-letter.png', video: 'assets/images/illustrations/illustration-video.png', photo: 'assets/images/illustrations/illustration-photo.png', audio: 'assets/images/illustrations/illustration-audio.png' }; return map[type] || 'assets/images/illustrations/illustration-letter.png'; }
-  getContentDescription(content: Content): string { const type = this.getContentVisualType(content); const map: Record<string, string> = { letter: 'Unas palabras que vienen desde el corazón.', video: 'Un video lleno de momentos inolvidables.', photo: 'Fotos que cuentan nuestra historia.', audio: 'Una canción que dice lo que las palabras no pueden.' }; return map[type] || 'Un detalle especial para ti.'; }
+  getContentVisualType(content: Content): string { if (content.message?.text) return 'letter'; if (content.files && content.files.length > 0) { if (content.files.some(f => this.isVideo(f))) return 'video'; if (content.files.some(f => this.isImage(f))) return 'photo'; if (content.files.some(f => this.isAudio(f))) return 'audio'; if (content.files.some(f => this.isPdf(f))) return 'pdf'; } return 'letter'; }
+  getIllustrationUrl(content: Content): string { const type = this.getContentVisualType(content); const map: Record<string, string> = { letter: 'assets/images/illustrations/illustration-letter.png', video: 'assets/images/illustrations/illustration-video.png', photo: 'assets/images/illustrations/illustration-photo.png', audio: 'assets/images/illustrations/illustration-audio.png', pdf: 'assets/images/illustrations/ilustration-pdf.png' }; return map[type] || 'assets/images/illustrations/illustration-letter.png'; }
+  getContentDescription(content: Content): string { const type = this.getContentVisualType(content); const map: Record<string, string> = { letter: 'Unas palabras que vienen desde el corazón.', video: 'Un video lleno de momentos inolvidables.', photo: 'Fotos que cuentan nuestra historia.', audio: 'Una canción que dice lo que las palabras no pueden.', pdf: 'Un documento especial.' }; return map[type] || 'Un detalle especial para ti.'; }
+  getContentSubtitle(content: Content): string {
+    if (content.message?.text) {
+      return content.message.title || this.getContentDescription(content);
+    }
+    return content.title || this.getContentDescription(content);
+  }
   getContentStatus(content: Content): string { if (!this.isContentUnlocked(content)) return 'locked'; if (this.isContentViewed(content)) return 'unlocked'; return 'ready'; }
   getContentStatusLabel(content: Content): string { if (!this.isContentUnlocked(content)) return '🔒 Bloqueado'; if (this.isContentViewed(content)) return '✅ Desbloqueado'; return '✨ Listo para ver'; }
 }

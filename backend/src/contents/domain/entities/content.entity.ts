@@ -31,6 +31,12 @@ export class Content {
   @Column({ type: 'varchar', length: 200 })
   name: string;
 
+  @Column({ type: 'varchar', length: 50, nullable: true })
+  title: string | null;
+
+  @Column({ type: 'varchar', length: 550, nullable: true })
+  description: string | null;
+
   @Column({
     type: 'enum',
     enum: ContentType,

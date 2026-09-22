@@ -85,14 +85,40 @@ type ContentKind = 'message' | 'files';
           <div class="char-count">{{ messageText.length }} / 3000</div>
         </div>
 
-        <div class="form-group" *ngIf="kind === 'files'">
-          <label>Archivos</label>
-          <app-file-upload
-            [existingFiles]="existingFiles()"
-            [showCounters]="true"
-            (filesQueued)="onFilesQueued($event)">
-          </app-file-upload>
-        </div>
+        <ng-container *ngIf="kind === 'files'">
+          <div class="form-group">
+            <label for="contentTitle">Título del contenido</label>
+            <input
+              id="contentTitle"
+              type="text"
+              [(ngModel)]="title"
+              placeholder="Ej: Un recuerdo inolvidable"
+              maxlength="50"
+              class="form-input" />
+            <div class="char-count">{{ title.length }} / 50</div>
+          </div>
+
+          <div class="form-group">
+            <label for="contentDescription">Descripción (opcional)</label>
+            <textarea
+              id="contentDescription"
+              [(ngModel)]="description"
+              placeholder="Dale contexto al destinatario sobre lo que va a ver..."
+              rows="4"
+              maxlength="550"
+              class="form-textarea"></textarea>
+            <div class="char-count">{{ description.length }} / 550</div>
+          </div>
+
+          <div class="form-group">
+            <label>Archivos</label>
+            <app-file-upload
+              [existingFiles]="existingFiles()"
+              [showCounters]="true"
+              (filesQueued)="onFilesQueued($event)">
+            </app-file-upload>
+          </div>
+        </ng-container>
       </div>
 
       <div class="form-footer">
@@ -125,6 +151,8 @@ export class ContentFormComponent {
   kind: ContentKind = 'files';
   messageTitle = '';
   messageText = '';
+  title = '';
+  description = '';
   saving = signal(false);
   formError = signal<string | null>(null);
   existingFiles = signal<FileItem[]>([]);
@@ -141,6 +169,8 @@ export class ContentFormComponent {
         this.messageTitle = this.editContent.message.title || '';
         this.messageText = this.editContent.message.text;
       }
+      this.title = this.editContent.title || '';
+      this.description = this.editContent.description || '';
       if (this.editContent.files) {
         this.existingFiles.set(this.editContent.files);
       }
@@ -174,6 +204,11 @@ export class ContentFormComponent {
       return;
     }
 
+    if (this.kind === 'files' && !this.title.trim()) {
+      this.formError.set('El título del contenido es obligatorio.');
+      return;
+    }
+
     this.saving.set(true);
 
     try {
@@ -195,6 +230,10 @@ export class ContentFormComponent {
       type: ContentType.LETTER,
       experienceId: this.experienceId,
       order: this.contentService.contents().length,
+      ...(this.kind === 'files' && {
+        title: this.title.trim(),
+        description: this.description.trim() || undefined,
+      }),
     };
 
     const content = await this.contentService.createContent(dto);
@@ -219,6 +258,10 @@ export class ContentFormComponent {
   private async saveEdit(original: Content): Promise<void> {
     const updatedContent = await this.contentService.updateContent(original.id, {
       name: this.name.trim(),
+      ...(this.kind === 'files' && {
+        title: this.title.trim(),
+        description: this.description.trim() || undefined,
+      }),
     });
 
     if (this.kind === 'message') {

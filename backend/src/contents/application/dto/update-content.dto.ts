@@ -14,6 +14,26 @@ export class UpdateContentDto {
   name?: string;
 
   @ApiPropertyOptional({
+    description: 'Título del contenido',
+    example: 'Un recuerdo inolvidable',
+    maxLength: 50,
+  })
+  @IsString()
+  @MaxLength(50)
+  @IsOptional()
+  title?: string;
+
+  @ApiPropertyOptional({
+    description: 'Descripción del contenido',
+    example: 'Esta foto fue tomada en nuestro primer viaje juntos...',
+    maxLength: 550,
+  })
+  @IsString()
+  @MaxLength(550)
+  @IsOptional()
+  description?: string;
+
+  @ApiPropertyOptional({
     description: 'Tipo de contenido',
     enum: ContentType,
     example: ContentType.VIDEO,

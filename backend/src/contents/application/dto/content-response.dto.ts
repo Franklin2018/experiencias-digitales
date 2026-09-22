@@ -30,6 +30,12 @@ export class ContentResponseDto {
   @ApiProperty({ description: 'Nombre del contenido', example: 'Mi carta de amor' })
   name: string;
 
+  @ApiPropertyOptional({ description: 'Título del contenido', example: 'Un recuerdo inolvidable' })
+  title?: string | null;
+
+  @ApiPropertyOptional({ description: 'Descripción del contenido', example: 'Esta foto fue tomada en nuestro primer viaje juntos...' })
+  description?: string | null;
+
   @ApiProperty({ description: 'Tipo de contenido', enum: ContentType, example: ContentType.LETTER })
   type: ContentType;
 

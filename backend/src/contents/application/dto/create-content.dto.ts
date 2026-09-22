@@ -5,12 +5,32 @@ import { ContentType } from '../../domain/entities/content.entity';
 export class CreateContentDto {
   @ApiProperty({
     description: 'Nombre del contenido',
-    example: 'Mi carta de amor',
+    example: 'Mi carta para ti',
     maxLength: 200,
   })
   @IsString()
   @MaxLength(200)
   name: string;
+
+  @ApiPropertyOptional({
+    description: 'Título del contenido. Se muestra debajo del nombre en la lista de contenidos. Aplica cuando el contenido es un archivo.',
+    example: 'Un recuerdo inolvidable',
+    maxLength: 50,
+  })
+  @IsString()
+  @MaxLength(50)
+  @IsOptional()
+  title?: string;
+
+  @ApiPropertyOptional({
+    description: 'Descripción del contenido. Brinda contexto al destinatario antes de ver el archivo desbloqueado.',
+    example: 'Esta foto fue tomada en nuestro primer viaje juntos...',
+    maxLength: 550,
+  })
+  @IsString()
+  @MaxLength(550)
+  @IsOptional()
+  description?: string;
 
   @ApiProperty({
     description: 'Tipo de contenido',

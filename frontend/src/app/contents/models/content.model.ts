@@ -10,6 +10,8 @@ export enum ContentType {
 export interface Content {
   id: string;
   name: string;
+  title?: string | null;
+  description?: string | null;
   type: ContentType;
   experienceId: string;
   order: number;
@@ -33,6 +35,8 @@ export interface Message {
 
 export interface CreateContentDto {
   name: string;
+  title?: string;
+  description?: string;
   type: ContentType;
   experienceId: string;
   order?: number;
@@ -40,6 +44,8 @@ export interface CreateContentDto {
 
 export interface UpdateContentDto {
   name?: string;
+  title?: string;
+  description?: string;
   type?: ContentType;
   order?: number;
 }

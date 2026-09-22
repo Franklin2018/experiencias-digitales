@@ -81,6 +81,8 @@ export class ContentService {
 
     const content = this.contentRepository.create({
       name: dto.name,
+      title: dto.title ?? null,
+      description: dto.description ?? null,
       type: dto.type,
       experience: { id: dto.experienceId } as Experience,
       order: dto.order ?? 0,
@@ -111,6 +113,8 @@ export class ContentService {
     const content = await this.verifyContentOwnership(id, senderId);
 
     if (dto.name !== undefined) content.name = dto.name;
+    if (dto.title !== undefined) content.title = dto.title;
+    if (dto.description !== undefined) content.description = dto.description;
     if (dto.type !== undefined) content.type = dto.type;
     if (dto.order !== undefined) content.order = dto.order;
 

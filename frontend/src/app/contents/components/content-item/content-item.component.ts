@@ -17,7 +17,7 @@ import { ConfirmDialogComponent } from '../../../shared/components/confirm-dialo
             <h4 class="content-name">{{ content.name }}</h4>
             <div class="content-meta">
               <span class="content-type-badge" [class]="'type-' + kind">
-                {{ kind === 'message' ? '💬 Mensaje' : '📎 Archivos' }}
+                {{ kind === 'message' ? '💬' : '📎' }} {{ displayTitle }}
               </span>
               <span class="content-count" *ngIf="kind === 'files' && fileCount > 0">
                 {{ fileCount }} archivo{{ fileCount > 1 ? 's' : '' }}
@@ -102,6 +102,13 @@ export class ContentItemComponent {
 
   get kind(): 'message' | 'files' {
     return this.content.files && this.content.files.length > 0 ? 'files' : 'message';
+  }
+
+  get displayTitle(): string {
+    if (this.kind === 'message') {
+      return this.content.message?.title || 'Mensaje';
+    }
+    return this.content.title || 'Archivos';
   }
 
   get fileCount(): number {
