@@ -1,0 +1,133 @@
+.pdf-viewer-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background: #f3f4f6;
+}
+
+/* Barra de controles */
+.pdf-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  background: #1f2937;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.pdf-ctrl-btn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 8px;
+  background: rgba(255,255,255,0.1);
+  color: #f9fafb;
+  cursor: pointer;
+  transition: background 0.2s;
+  flex-shrink: 0;
+}
+
+.pdf-ctrl-btn:hover:not(:disabled) {
+  background: rgba(255,255,255,0.2);
+}
+
+.pdf-ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pdf-zoom-label {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #f9fafb;
+  min-width: 3rem;
+  text-align: center;
+}
+
+.pdf-page-label {
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.75rem;
+  color: rgba(249,250,251,0.6);
+  margin-left: auto;
+}
+
+/* Área de scroll con las páginas */
+.pdf-pages-scroll {
+  overflow-y: auto;
+  overflow-x: auto;
+  max-height: 65vh;
+  min-height: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+  background: #4b5563;
+}
+
+.pdf-page-wrap {
+  display: flex;
+  justify-content: center;
+  width: fit-content;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.pdf-page-wrap canvas {
+  display: block;
+}
+
+/* Loading */
+.pdf-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 1rem;
+  color: #d1d5db;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+.pdf-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: #8B5CF6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Error */
+.pdf-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: #FCA5A5;
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.9rem;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .pdf-pages-scroll {
+    max-height: 68vh;
+    min-height: 400px;
+    padding: 0.5rem;
+  }
+}

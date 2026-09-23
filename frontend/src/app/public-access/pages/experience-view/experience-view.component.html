@@ -216,9 +216,7 @@
         <!-- 🆕 FIX: Reproductor de audio -->
         <audio *ngIf="isAudio(file)" [src]="getFileUrl(file)" controls class="media-player"></audio>
         <div *ngIf="isPdf(file)" class="media-pdf">
-          <div class="pdf-viewer-frame">
-            <iframe [src]="getSafePdfUrl(file)" [title]="file.name" loading="lazy"></iframe>
-          </div>
+          <app-pdf-viewer [url]="getFileUrl(file)"></app-pdf-viewer>
           <div class="pdf-footer">
             <span class="pdf-name">📄 {{ file.name }}</span>
             <a [href]="getFileUrl(file)" target="_blank" class="pdf-open-link">Abrir en pestaña nueva ↗</a>

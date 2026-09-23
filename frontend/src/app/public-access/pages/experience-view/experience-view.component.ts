@@ -5,6 +5,7 @@ import { PublicAccessService } from '../../services/public-access.service';
 import { ShareModalComponent } from '../../../shared/components/share-modal/share-modal.component';
 import { ShareContentSelectorComponent } from '../../components/share-content-selector/share-content-selector.component';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
+import { PdfViewerComponent } from '../../../shared/components/pdf-viewer/pdf-viewer.component';
 
 interface Sender { id: string; name: string; email: string | null; }
 interface Recipient { id: string; name: string; email: string | null; }
@@ -22,7 +23,7 @@ type ViewState = 'menu' | 'message' | 'challenge' | 'task' | 'content' | 'comple
 @Component({
   selector: 'app-experience-view',
   standalone: true,
-  imports: [CommonModule, RouterModule, ShareModalComponent, ShareContentSelectorComponent],
+  imports: [CommonModule, RouterModule, ShareModalComponent, ShareContentSelectorComponent, PdfViewerComponent],
   templateUrl: './experience-view.component.html',
   styleUrls: ['./experience-view.component.css']
 })
