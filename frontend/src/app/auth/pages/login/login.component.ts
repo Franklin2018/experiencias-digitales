@@ -20,11 +20,16 @@ export class LoginComponent {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly statusMessage = signal<'pending' | 'blocked' | null>(null);
+  readonly showPassword = signal(false);
 
   readonly loginForm = this.fb.group({
     email: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(8)]]
   });
+
+  togglePasswordVisibility(): void {
+    this.showPassword.update(value => !value);
+  }
 
   onSubmit(): void {
     if (this.loginForm.invalid) {

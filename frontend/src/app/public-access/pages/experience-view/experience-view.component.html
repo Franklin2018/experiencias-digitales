@@ -214,7 +214,11 @@
         <video *ngIf="isVideo(file)" [src]="getFileUrl(file)" controls class="media-player"></video>
         <img *ngIf="isImage(file)" [src]="getFileUrl(file)" class="media-image" [alt]="file.name">
         <!-- 🆕 FIX: Reproductor de audio -->
-        <audio *ngIf="isAudio(file)" [src]="getFileUrl(file)" controls class="media-player"></audio>
+        <app-audio-player *ngIf="isAudio(file)"
+          [src]="getFileUrl(file)"
+          [title]="file.name"
+          [format]="file.format">
+        </app-audio-player>
         <div *ngIf="isPdf(file)" class="media-pdf">
           <app-pdf-viewer [url]="getFileUrl(file)"></app-pdf-viewer>
           <div class="pdf-footer">
@@ -228,9 +232,8 @@
       <p>📭 Este contenido no tiene archivos multimedia.</p>
     </div>
     <div class="content-actions">
-      <button class="btn-secondary" (click)="goToMenu()">← Volver</button>
       <button class="btn-secondary" (click)="shareContent()">🔗 Compartir</button>
-      <button class="btn-primary" (click)="goToNextContent()">Continuar →</button>
+      <button class="btn-primary" (click)="goToNextOrComplete()">Ver más →</button>
     </div>
   </div>
 </div>

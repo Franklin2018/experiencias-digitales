@@ -6,6 +6,7 @@ import { ShareModalComponent } from '../../../shared/components/share-modal/shar
 import { ShareContentSelectorComponent } from '../../components/share-content-selector/share-content-selector.component';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { PdfViewerComponent } from '../../../shared/components/pdf-viewer/pdf-viewer.component';
+import { AudioPlayerComponent } from '../../../shared/components/audio-player/audio-player.component';
 
 interface Sender { id: string; name: string; email: string | null; }
 interface Recipient { id: string; name: string; email: string | null; }
@@ -23,7 +24,7 @@ type ViewState = 'menu' | 'message' | 'challenge' | 'task' | 'content' | 'comple
 @Component({
   selector: 'app-experience-view',
   standalone: true,
-  imports: [CommonModule, RouterModule, ShareModalComponent, ShareContentSelectorComponent, PdfViewerComponent],
+  imports: [CommonModule, RouterModule, ShareModalComponent, ShareContentSelectorComponent, PdfViewerComponent, AudioPlayerComponent],
   templateUrl: './experience-view.component.html',
   styleUrls: ['./experience-view.component.css']
 })
@@ -139,10 +140,23 @@ export class ExperienceViewComponent implements OnInit {
     else if (content.task) { this.viewState.set('task'); }
     else { this.goToContentPreview(); }
   }
-  afterMessage(): void {
-    const content = this.currentContent(); if (!content) return;
-    if (!content.files || content.files.length === 0) { this.markContentAsViewed(content.id); this.goToNextContent(); } else { this.goToContentPreview(); }
+afterMessage(): void {
+  const content = this.currentContent();
+  if (!content) return;
+
+  this.markContentAsViewed(content.id);
+
+  const contents = this.contents();
+  const currentIndex = contents.findIndex(c => c.id === content.id);
+
+  if (currentIndex === contents.length - 1) {
+    this.checkCompletion(true);
+    this.viewState.set('completed');
+    return;
   }
+
+  this.goToMenu();
+}
   private showContentMedia(): void { 
      this.viewState.set('content'); 
      const content = this.currentContent(); 
@@ -163,6 +177,33 @@ export class ExperienceViewComponent implements OnInit {
   }
   viewUnlockedContent(): void {
     this.showContentMedia();
+  }
+
+    goToNextOrComplete(): void {
+    const contents = this.contents();
+    const current = this.currentContent();
+
+    if (!current) {
+      this.goToMenu();
+      return;
+    }
+
+    const currentIndex = contents.findIndex(c => c.id === current.id);
+
+    if (currentIndex === -1) {
+      this.goToMenu();
+      return;
+    }
+
+    const isLastContent = currentIndex === contents.length - 1;
+
+    if (isLastContent) {
+      this.checkCompletion(true);
+      this.viewState.set('completed');
+      return;
+    }
+
+    this.goToMenu();
   }
 
   selectOption(optionId: string): void { this.selectedOptionId.set(optionId); }
@@ -216,10 +257,10 @@ export class ExperienceViewComponent implements OnInit {
   get progressPercent(): number { if (this.totalContents === 0) return 0; return Math.round((this.viewedCount / this.totalContents) * 100); }
   recipient(): Recipient | null { const exp = this.experience(); if (!exp?.experienceRecipients?.length) return null; return exp.experienceRecipients[0].recipient || null; }
   getFileUrl(file: FileItem): string { return file.url || ''; }
-  isVideo(file: FileItem): boolean { return file.type?.includes('video') || file.format?.includes('mp4') || file.format?.includes('webm') || false; }
   isImage(file: FileItem): boolean { return file.type?.includes('image') || file.format?.includes('jpg') || file.format?.includes('png') || file.format?.includes('webp') || false; }
   isPdf(file: FileItem): boolean { return file.type?.includes('pdf') || file.format?.includes('pdf') || false; }
-  isAudio(file: FileItem): boolean { return file.type?.includes('audio') || file.format?.includes('mp3') || file.format?.includes('wav') || file.format?.includes('ogg') || false; }
+  isVideo(file: FileItem): boolean { return !this.isAudio(file) && (file.type?.includes('video') || file.format?.includes('mp4') || file.format?.includes('webm') || false); }
+  isAudio(file: FileItem): boolean { return file.type?.includes('audio') || ['mp3','wav','ogg','m4a','aac','weba','opus'].some(f => file.format?.toLowerCase().includes(f)) || false; }
   contentTypeIcon(type: string): string { const icons: Record<string, string> = { letter: '✉️', video: '🎬', recognition: '🏆', time_capsule: '⏳' }; return icons[type] || '📄'; }
   getLockType(content: Content): string { if (content.challenge && content.task) return 'desafío o reto'; if (content.challenge) return 'desafío'; if (content.task) return 'reto'; return ''; }
   getContentVisualType(content: Content): string { if (content.message?.text) return 'letter'; if (content.files && content.files.length > 0) { if (content.files.some(f => this.isVideo(f))) return 'video'; if (content.files.some(f => this.isImage(f))) return 'photo'; if (content.files.some(f => this.isAudio(f))) return 'audio'; if (content.files.some(f => this.isPdf(f))) return 'pdf'; } return 'letter'; }

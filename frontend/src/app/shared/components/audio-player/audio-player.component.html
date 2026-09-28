@@ -1,0 +1,55 @@
+<div class="ap" [class.is-playing]="playing" [class.is-loading]="!ready && !error" [class.has-error]="error">
+  <audio #audio [src]="src" preload="metadata"
+    (loadedmetadata)="onMeta()" (timeupdate)="current = audio.currentTime"
+    (play)="playing = true" (pause)="playing = false" (ended)="playing = false"
+    (error)="error = true"></audio>
+
+  <header class="ap__head">
+    <div class="ap__cover" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9z"/></svg>
+    </div>
+    <div class="ap__info">
+      <p class="ap__title">{{ displayTitle }}</p>
+      <p class="ap__meta">
+        <span class="ap__badge" *ngIf="badge">{{ badge }}</span>
+        <span>{{ ready ? fmt(duration) : '--:--' }}</span>
+      </p>
+    </div>
+  </header>
+
+  <div class="ap__wave" role="slider" tabindex="0" aria-label="Posición del audio"
+    [attr.aria-valuemin]="0" [attr.aria-valuemax]="duration" [attr.aria-valuenow]="current"
+    (click)="seek($event)" (keydown)="onKey($event)">
+    <span *ngFor="let b of bars; let i = index" class="ap__bar"
+      [class.on]="i < progress * bars.length" [style.height.%]="b * 100"></span>
+  </div>
+
+  <div class="ap__times"><span>{{ fmt(current) }}</span><span>{{ fmt(duration) }}</span></div>
+
+  <p class="ap__error" *ngIf="error">No pudimos cargar este audio. Prueba a subirlo de nuevo.</p>
+
+  <div class="ap__controls">
+    <button class="ap__speed" type="button" (click)="cycleSpeed()" aria-label="Cambiar velocidad">{{ speeds[speedIdx] }}x</button>
+    <div class="ap__main">
+      <button class="ap__skip" type="button" (click)="skip(-15)" aria-label="Retroceder 15 segundos">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><b>15</b>
+      </button>
+      <button class="ap__play" type="button" (click)="toggle()" [attr.aria-label]="playing ? 'Pausar' : 'Reproducir'">
+        <svg viewBox="0 0 24 24" *ngIf="!playing"><path d="M8 5v14l11-7z"/></svg>
+        <svg viewBox="0 0 24 24" *ngIf="playing"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+      </button>
+      <button class="ap__skip ap__skip--fwd" type="button" (click)="skip(15)" aria-label="Avanzar 15 segundos">
+        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><b>15</b>
+      </button>
+    </div>
+    <div class="ap__vol" (mouseleave)="showVolume = false">
+      <button class="ap__skip" type="button" (click)="toggleMute(); showVolume = true" [attr.aria-label]="muted ? 'Activar sonido' : 'Silenciar'">
+        <svg viewBox="0 0 24 24" *ngIf="volumeIcon !== 'off'"><path d="M3 10v4h4l5 5V5L7 10H3z"/><path *ngIf="volumeIcon === 'high'" d="M16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+        <svg viewBox="0 0 24 24" *ngIf="volumeIcon === 'off'"><path d="M3 10v4h4l5 5V5L7 10H3zM19 9l-4 4m0-4l4 4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      </button>
+      <input class="ap__vol-slider" type="range" min="0" max="1" step="0.05"
+        [value]="muted ? 0 : volume" (input)="setVolume($any($event.target).valueAsNumber)"
+        [class.show]="showVolume" (mouseenter)="showVolume = true" aria-label="Volumen">
+    </div>
+  </div>
+</div>
